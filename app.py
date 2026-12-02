@@ -2522,20 +2522,12 @@ def profile_edit():
 @app.route("/chat_page")
 def chat_page():
 
-    user_id = session.get(
-        "user_id"
-    )
+    user_id = session.get("user_id")
 
     if not user_id:
-
         return redirect(
             url_for("top")
         )
-
-
-    # -------------------------
-    # ログインユーザー確認
-    # -------------------------
 
     current_user = db.session.get(
         User,
@@ -2543,74 +2535,52 @@ def chat_page():
     )
 
     if not current_user:
-
         session.pop(
             "user_id",
             None
         )
-
         return redirect(
             url_for("top")
         )
 
-
-    # -------------------------
-    # チャット相手一覧
-    # -------------------------
+    messages = (
+        ChatMessage.query
+        .filter(
+            (ChatMessage.sender_id == user_id)
+            |
+            (ChatMessage.receiver_id == user_id)
+        )
+        .order_by(
+            ChatMessage.created_at.desc()
+        )
+        .all()
+    )
 
     partners = {}
 
-    for msg in chats.get(
-        user_id,
-        []
-    ):
+    for msg in messages:
 
-        partner_id = msg.get(
-            "partner"
-        )
+        if msg.sender_id == user_id:
+            partner_id = msg.receiver_id
+        else:
+            partner_id = msg.sender_id
 
-        if not partner_id:
-            continue
-
-        partners[
-            partner_id
-        ] = msg
-
-
-    # -------------------------
-    # 相手ユーザーをDBから取得
-    # -------------------------
+        if partner_id not in partners:
+            partners[partner_id] = msg
 
     partner_users = {}
 
     for partner_id in partners.keys():
 
-        partner_user = db.session.get(
+        user = db.session.get(
             User,
             partner_id
         )
 
-        if partner_user:
-
+        if user:
             partner_users[
                 partner_id
-            ] = partner_user
-
-
-    # -------------------------
-    # DBに存在しない相手を除外
-    # -------------------------
-
-    partners = {
-
-        partner_id: last_message
-
-        for partner_id, last_message
-        in partners.items()
-
-        if partner_id in partner_users
-    }
-
+            ] = user
 
     return render_template(
         "chat_page.html",
