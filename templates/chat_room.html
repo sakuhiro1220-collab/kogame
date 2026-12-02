@@ -1675,6 +1675,42 @@ socket.on(
     }
 );
 
+socket.on(
+    "new_message",
+    function(data) {
+
+        const chatArea =
+            document.getElementById(
+                "chatArea"
+            );
+
+        const row =
+            document.createElement(
+                "div"
+            );
+
+        row.className =
+            "message-row partner";
+
+        row.innerHTML =
+            `
+            <div class="bubble">
+                ${data.message}
+
+                <div class="message-time">
+                    ${data.created_at}
+                </div>
+            </div>
+            `;
+
+        chatArea.appendChild(
+            row
+        );
+
+        scrollChatBottom();
+    }
+);
+
 
 /* =========================================
    チャットを下までスクロール

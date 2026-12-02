@@ -2730,6 +2730,17 @@ def chat_room(partner):
 
     db.session.commit()
 
+    socketio.emit(
+    "new_message",
+    {
+        "sender_id": user_id,
+        "message": message,
+        "photo_url": photo_url,
+        "created_at": datetime.now().strftime("%H:%M")
+    },
+    room=partner
+)
+
     return render_template(
         "chat_room.html",
         partner=partner,
