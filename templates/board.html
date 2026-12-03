@@ -301,6 +301,61 @@ body{
     }
 }
 
+.user-box{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.user-icon{
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    object-fit:cover;
+    border:1px solid rgba(255,255,255,.15);
+}
+
+.user-icon-default{
+    width:28px;
+    height:28px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    background:rgba(255,255,255,.08);
+    font-size:14px;
+}
+
+.user-box{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.user-avatar{
+    width:30px;
+    height:30px;
+    border-radius:50%;
+    object-fit:cover;
+    flex-shrink:0;
+
+    border:1px solid rgba(255,255,255,.15);
+}
+
+.user-avatar-default{
+    width:30px;
+    height:30px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:50%;
+
+    background:
+        rgba(255,255,255,.08);
+}
+
 </style>
 
 </head>
@@ -374,13 +429,34 @@ body{
 
                     <div class="user-name">
 
-                        <a href="/profile/{{ b.user_id }}">
+    <a
+        href="/profile/{{ b.user_id }}"
+        class="user-box"
+    >
 
-                            👤 {{ b.user_id }}
+        {% if b.photo_url %}
 
-                        </a>
+            <img
+                src="{{ b.photo_url }}"
+                class="user-avatar"
+                alt="アイコン"
+            >
 
-                    </div>
+        {% else %}
+
+            <div class="user-avatar-default">
+                👤
+            </div>
+
+        {% endif %}
+
+        <span>
+            {{ b.user_name or b.user_id }}
+        </span>
+
+    </a>
+
+</div>
 
                     <div class="post-date">
 
