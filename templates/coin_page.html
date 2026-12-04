@@ -1088,6 +1088,31 @@ body::before {
     <div class="grid">
 
 
+        {% if not user.starter_pack_used %}
+
+<div class="starter-pack-card">
+
+    <div class="starter-badge">
+        初回限定
+    </div>
+
+    <h3 class="starter-title">
+        🎉 初回限定パック
+    </h3>
+
+    <p>
+        100 Coin
+    </p>
+
+    <p>
+        160円
+    </p>
+
+    <button
+        onclick="buyStarterPack(160)"
+    >
+        購入する
+    </button>
 
 </div>
 
