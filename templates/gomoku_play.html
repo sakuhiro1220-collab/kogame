@@ -1787,6 +1787,38 @@ socket.on(
 /* ==================================
    ゲーム終了
 ================================== */
+/* ==================================
+   時間切れ終了
+================================== */
+
+socket.on(
+    "gomoku_timeout_finish",
+
+    data => {
+
+        if (gameFinished) {
+            return;
+        }
+
+        gameFinished = true;
+
+        if (timerInterval) {
+            clearInterval(
+                timerInterval
+            );
+        }
+
+        const result =
+            data.winner === userId
+            ? "win"
+            : "lose";
+
+        window.location.href =
+            "/gomoku_result?result="
+            + result;
+    }
+);
+
 
 socket.on(
     "gomoku_finish",
