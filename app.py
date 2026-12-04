@@ -3428,11 +3428,24 @@ def board():
         .all()
     )
 
-    return render_template(
-        "board.html",
-        boards=boards,
-        category=category
+    users = {}
+
+    for b in boards:
+
+     user = db.session.get(
+        User,
+        b.user_id
     )
+
+    if user:
+        users[b.user_id] = user
+
+    return render_template(
+    "board.html",
+    boards=boards,
+    category=category,
+    users=users
+)
 
 
 @app.route("/board_post", methods=["GET", "POST"])
