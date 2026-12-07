@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>五目並べランキング</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    min-height:100vh;
+
+    color:white;
+
+    font-family:
+        "Segoe UI",
+        sans-serif;
+
+    background:
+        linear-gradient(
+            135deg,
+            #020617,
+            #07182f,
+            #100927
+        );
+}
+
+.container{
+
+    width:min(900px,95%);
+
+    margin:30px auto;
+}
+
+.title{
+
+    text-align:center;
+
+    font-size:36px;
+
+    font-weight:900;
+
+    margin-bottom:25px;
+}
+
+.champion-card{
+
+    padding:25px;
+
+    border-radius:24px;
+
+    margin-bottom:25px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255,215,0,.2),
+            rgba(255,180,0,.08)
+        );
+
+    border:
+        1px solid
+        rgba(255,215,0,.3);
+
+    text-align:center;
+}
+
+.champion-title{
+
+    font-size:20px;
+
+    font-weight:900;
+
+    color:#ffd700;
+}
+
+.champion-name{
+
+    margin-top:10px;
+
+    font-size:32px;
+
+    font-weight:900;
+}
+
+.champion-rating{
+
+    margin-top:8px;
+
+    font-size:18px;
+
+    color:#ffe38a;
+}
+
+.ranking-card{
+
+    padding:18px;
+
+    margin-bottom:12px;
+
+    border-radius:18px;
+
+    background:
+        rgba(255,255,255,.05);
+
+    border:
+        1px solid
+        rgba(255,255,255,.08);
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+}
+
+.rank-left{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:16px;
+}
+
+.rank-number{
+
+    width:60px;
+
+    text-align:center;
+
+    font-size:22px;
+
+    font-weight:900;
+}
+
+.rank-name{
+
+    font-size:20px;
+
+    font-weight:800;
+}
+
+.rank-stats{
+
+    text-align:right;
+}
+
+.rating{
+
+    color:#6fd6ff;
+
+    font-weight:900;
+}
+
+.winrate{
+
+    margin-top:5px;
+
+    color:#95a8c3;
+}
+
+.back-btn{
+
+    display:block;
+
+    text-align:center;
+
+    text-decoration:none;
+
+    color:white;
+
+    margin-top:20px;
+
+    padding:15px;
+
+    border-radius:16px;
+
+    background:
+        rgba(255,255,255,.08);
+}
+
+.gold{
+    color:#ffd700;
+}
+
+.silver{
+    color:#d7deea;
+}
+
+.bronze{
+    color:#ffb16c;
+}
+
+.season-banner{
+
+    margin-bottom:25px;
+
+    padding:20px;
+
+    border-radius:18px;
+
+    text-align:center;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255,215,0,.15),
+            rgba(255,140,0,.08)
+        );
+
+    border:
+        1px solid
+        rgba(255,215,0,.2);
+}
+
+.season-title{
+
+    font-size:24px;
+
+    font-weight:900;
+
+    color:#ffd700;
+}
+
+.season-date{
+
+    margin-top:8px;
+
+    color:#ffe38a;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="title">
+        🏆 五目並べランキング
+    </div>
+
+    {% if champion %}
+
+    <div class="champion-card">
+
+        <div class="champion-title">
+            👑 前シーズン王者
+        </div>
+
+        <div class="champion-name">
+            {{ champion.name }}
+        </div>
+
+        <div class="champion-rating">
+            レート {{ champion.rating }}
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    {% for user in users %}
+
+    {% set total =
+        (user.gomoku_wins or 0)
+        +
+        (user.gomoku_losses or 0)
+    %}
+
+    {% if total > 0 %}
+
+        {% set winrate =
+            ((user.gomoku_wins / total) * 100)
+            | round(1)
+        %}
+
+    {% else %}
+
+        {% set winrate = 0 %}
+
+    {% endif %}
+
+    <div class="ranking-card">
+
+        <div class="rank-left">
+
+            <div class="rank-number">
+
+                {% if loop.index == 1 %}
+                    <span class="gold">
+                        🥇
+                    </span>
+
+                {% elif loop.index == 2 %}
+                    <span class="silver">
+                        🥈
+                    </span>
+
+                {% elif loop.index == 3 %}
+                    <span class="bronze">
+                        🥉
+                    </span>
+
+                {% else %}
+                    {{ loop.index }}位
+                {% endif %}
+
+            </div>
+
+            <div>
+
+                <div class="rank-name">
+                    {{ user.name }}
+                </div>
+
+                <div>
+                    {{ user.gomoku_wins or 0 }}勝
+                    /
+                    {{ user.gomoku_losses or 0 }}敗
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="rank-stats">
+
+            <div class="rating">
+                レート
+                {{ user.gomoku_rating or 1200 }}
+            </div>
+
+            <div class="winrate">
+                勝率 {{ winrate }}%
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+    <div class="season-banner">
+
+    <div class="season-title">
+        🏆 Season 1
+    </div>
+
+    <div class="season-date">
+        終了日
+        2027/03/31
+    </div>
+
+</div>
+
+    <a
+        href="/game_home"
+        class="back-btn"
+    >
+        ← ゲーム一覧へ戻る
+    </a>
+
+</div>
+
+</body>
+</html>

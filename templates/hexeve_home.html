@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>HEXEVE</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    min-height:100vh;
+
+    color:white;
+
+    font-family:
+        "Segoe UI",
+        sans-serif;
+
+    background:
+        linear-gradient(
+            135deg,
+            #07111f,
+            #10192d,
+            #0a0918
+        );
+}
+
+.container{
+
+    max-width:900px;
+
+    margin:auto;
+
+    padding:20px;
+}
+
+.season-card{
+
+    text-align:center;
+
+    padding:18px;
+
+    border-radius:20px;
+
+    background:
+        rgba(255,215,0,.08);
+
+    border:
+        1px solid
+        rgba(255,215,0,.2);
+
+    margin-bottom:25px;
+}
+
+.season-title{
+
+    font-size:26px;
+
+    font-weight:900;
+
+    color:#ffd700;
+}
+
+.season-date{
+
+    margin-top:8px;
+
+    color:#ffe38a;
+}
+
+.logo{
+
+    text-align:center;
+
+    font-size:72px;
+
+    margin-top:10px;
+}
+
+h1{
+
+    text-align:center;
+
+    font-size:60px;
+
+    margin-top:10px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #ffffff,
+            #7de2ff,
+            #b48fff
+        );
+
+    -webkit-background-clip:text;
+
+    background-clip:text;
+
+    color:transparent;
+}
+
+.description{
+
+    text-align:center;
+
+    margin-top:15px;
+
+    line-height:1.8;
+
+    color:#9fb3cb;
+}
+
+.champion-card{
+
+    margin-top:30px;
+
+    padding:25px;
+
+    border-radius:20px;
+
+    text-align:center;
+
+    background:
+        rgba(255,255,255,.05);
+
+    border:
+        1px solid
+        rgba(255,255,255,.08);
+}
+
+.champion-label{
+
+    color:#ffd700;
+
+    font-size:14px;
+
+    font-weight:900;
+}
+
+.champion-name{
+
+    margin-top:10px;
+
+    font-size:30px;
+
+    font-weight:900;
+}
+
+.champion-rating{
+
+    margin-top:8px;
+
+    color:#78deff;
+}
+
+.menu-grid{
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(3,1fr);
+
+    gap:12px;
+
+    margin-top:25px;
+}
+
+.menu-btn{
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    height:90px;
+
+    text-decoration:none;
+
+    color:white;
+
+    border-radius:18px;
+
+    background:
+        rgba(255,255,255,.05);
+
+    border:
+        1px solid
+        rgba(255,255,255,.08);
+
+    font-weight:900;
+
+    transition:.2s;
+}
+
+.menu-btn:hover{
+
+    transform:translateY(-3px);
+
+    background:
+        rgba(255,255,255,.09);
+}
+
+.match-btn{
+
+    width:100%;
+
+    margin-top:25px;
+
+    padding:22px;
+
+    border:none;
+
+    border-radius:18px;
+
+    cursor:pointer;
+
+    color:white;
+
+    font-size:20px;
+
+    font-weight:900;
+
+    background:
+        linear-gradient(
+            135deg,
+            #12a7ff,
+            #815cff
+        );
+
+    box-shadow:
+        0 10px 35px
+        rgba(
+            18,
+            167,
+            255,
+            .3
+        );
+}
+
+.back-btn{
+
+    display:block;
+
+    margin-top:15px;
+
+    text-align:center;
+
+    text-decoration:none;
+
+    color:white;
+
+    background:
+        rgba(255,255,255,.05);
+
+    border:
+        1px solid
+        rgba(255,255,255,.08);
+
+    padding:18px;
+
+    border-radius:18px;
+}
+
+.feature-box{
+
+    margin-top:25px;
+
+    display:grid;
+
+    gap:12px;
+}
+
+.feature{
+
+    padding:14px;
+
+    border-radius:14px;
+
+    background:
+        rgba(255,255,255,.05);
+
+    color:#c3d0e4;
+
+    text-align:left;
+}
+
+@media(max-width:768px){
+
+    h1{
+
+        font-size:42px;
+    }
+
+    .logo{
+
+        font-size:58px;
+    }
+
+    .menu-grid{
+
+        grid-template-columns:1fr;
+    }
+
+    .menu-btn{
+
+        height:70px;
+    }
+
+    .match-btn{
+
+        font-size:18px;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="season-card">
+
+        <div class="season-title">
+
+            👑 Season 1
+
+        </div>
+
+        <div class="season-date">
+
+            終了日
+            2027/03/31
+
+        </div>
+
+    </div>
+
+    <div class="logo">
+        👑
+    </div>
+
+    <h1>
+        HEXEVE
+    </h1>
+
+    <div class="description">
+
+        領土を奪い、王座を掴め。<br>
+
+        カード・戦略・キャラクターを駆使する<br>
+
+        新世代オンライン領土戦争。
+
+    </div>
+
+    <div class="champion-card">
+
+        <div class="champion-label">
+
+            👑 現在の王者
+
+        </div>
+
+        <div class="champion-name">
+
+            Coming Soon
+
+        </div>
+
+        <div class="champion-rating">
+
+            初代王者を目指そう
+
+        </div>
+
+    </div>
+
+    <div class="menu-grid">
+
+        <a
+            href="/hexeve_ranking"
+            class="menu-btn"
+        >
+            🏆 ランキング
+        </a>
+
+        <a
+            href="/hall_of_fame"
+            class="menu-btn"
+        >
+            👑 王者の殿堂
+        </a>
+
+        <a
+            href="/hexeve_rules"
+            class="menu-btn"
+        >
+            📖 ルール
+        </a>
+
+    </div>
+
+    <div class="feature-box">
+
+        <div class="feature">
+            ⚔️ 最大3ラウンド制
+        </div>
+
+        <div class="feature">
+            🕒 1ターン20秒
+        </div>
+
+        <div class="feature">
+            🏆 シーズンランキング対応
+        </div>
+
+        <div class="feature">
+            👑 王者は限定報酬獲得
+        </div>
+
+    </div>
+
+    <button
+        class="match-btn"
+        onclick="location.href='/hexeve_play'"
+    >
+        ⚔️ マッチング開始
+    </button>
+
+    <a
+        href="/game_home"
+        class="back-btn"
+    >
+        ← ゲーム一覧へ戻る
+    </a>
+
+</div>
+
+</body>
+</html>

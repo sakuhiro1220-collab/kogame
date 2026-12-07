@@ -394,6 +394,61 @@ h1 {
         rgba(255,255,255,0.06);
 }
 
+.game-card{
+    position:relative;
+}
+
+.rank-button{
+
+    position:absolute;
+
+    top:20px;
+
+    right:20px;
+
+    padding:10px 14px;
+
+    border-radius:12px;
+
+    text-decoration:none;
+
+    color:white;
+
+    font-size:12px;
+
+    font-weight:900;
+
+    letter-spacing:1px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ffb300,
+            #ff7b00
+        );
+
+    box-shadow:
+        0 8px 25px
+        rgba(
+            255,
+            140,
+            0,
+            .3
+        );
+
+    transition:
+        transform .2s,
+        opacity .2s;
+}
+
+.rank-button:hover{
+
+    transform:translateY(-2px);
+
+    opacity:.9;
+}
+
+
 
 /* ==================================
    コイン
@@ -1039,6 +1094,13 @@ h1 {
 
 
         </div>
+
+        <a
+    href="/gomoku_ranking"
+    class="rank-button"
+>
+    🏆 RANK
+</a>
 
 
         <!-- =========================

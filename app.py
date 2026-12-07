@@ -857,6 +857,238 @@ class Mailbox(db.Model):
         server_default=db.func.now(),
         nullable=False
     )
+
+gomoku_rating = db.Column(
+    db.Integer,
+    nullable=False,
+    default=1200
+)
+
+gomoku_wins = db.Column(
+    db.Integer,
+    nullable=False,
+    default=0
+)
+
+gomoku_losses = db.Column(
+    db.Integer,
+    nullable=False,
+    default=0
+)
+
+season_champion = db.Column(
+    db.Integer,
+    default=0
+)
+
+legend_count = db.Column(
+    db.Integer,
+    default=0
+)
+
+gomoku_peak_rating = db.Column(
+    db.Integer,
+    nullable=False,
+    default=1200
+)
+
+gomoku_champion_count = db.Column(
+    db.Integer,
+    nullable=False,
+    default=0
+)
+
+gomoku_legend = db.Column(
+    db.Boolean,
+    nullable=False,
+    default=False
+)
+
+class GomokuSeason(db.Model):
+
+    __tablename__ = "gomoku_seasons"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    season_name = db.Column(
+        db.String(50)
+    )
+
+    winner_id = db.Column(
+        db.String(100)
+    )
+
+    winner_rating = db.Column(
+        db.Integer
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    winner_name = db.Column(
+    db.String(100)
+)
+
+    season_1_champion = db.Column(
+    db.Boolean,
+    nullable=False,
+    default=False
+)
+
+season_1_rank = db.Column(
+    db.Integer,
+    nullable=True
+)
+
+
+
+class HexeveRoom(db.Model):
+
+    __tablename__ = "hexeve_rooms"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    room_code = db.Column(
+        db.String(100),
+        unique=True,
+        nullable=False
+    )
+
+    status = db.Column(
+        db.String(20),
+        default="waiting"
+    )
+
+    player1_id = db.Column(
+        db.String(100)
+    )
+
+    player2_id = db.Column(
+        db.String(100)
+    )
+
+    turn = db.Column(
+        db.String(20),
+        default="blue"
+    )
+
+    round_number = db.Column(
+        db.Integer,
+        default=1
+    )
+
+    board = db.Column(
+        db.JSON,
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        server_default=db.func.now()
+    )
+
+    hexeve_rating = db.Column(
+    db.Integer,
+    nullable=False,
+    default=1200
+)
+
+hexeve_wins = db.Column(
+    db.Integer,
+    nullable=False,
+    default=0
+)
+
+hexeve_losses = db.Column(
+    db.Integer,
+    nullable=False,
+    default=0
+)
+
+
+
+class HexeveTile(db.Model):
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    room_id = db.Column(
+        db.Integer
+    )
+
+    x = db.Column(
+        db.Integer
+    )
+
+    y = db.Column(
+        db.Integer
+    )
+
+    owner = db.Column(
+        db.String(20)
+    )
+
+class HexeveUnit(db.Model):
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    room_id = db.Column(
+        db.Integer
+    )
+
+    owner_id = db.Column(
+        db.Integer
+    )
+
+    unit_type = db.Column(
+        db.String(30)
+    )
+
+    x = db.Column(
+        db.Integer
+    )
+
+    y = db.Column(
+        db.Integer
+    )
+
+    hp = db.Column(
+        db.Integer
+    )
+
+
+class HexeveCard(db.Model):
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    room_id = db.Column(
+        db.Integer
+    )
+
+    user_id = db.Column(
+        db.Integer
+    )
+
+    card_type = db.Column(
+        db.String(30)
+    )
+
 # =========================
 # Socket.IO
 # =========================
@@ -7263,6 +7495,40 @@ def gomoku_place(data):
             + GOMOKU_WIN_REWARD
         )
 
+        winner.gomoku_wins = (
+    winner.gomoku_wins or 0
+) + 1
+
+        loser_id = (
+    room.white_player_id
+    if user_id == room.black_player_id
+    else room.black_player_id
+)
+
+    loser = db.session.get(
+    User,
+    loser_id
+)
+
+    if loser:
+
+        loser.gomoku_losses = (
+        loser.gomoku_losses or 0
+    ) + 1
+
+        winner.gomoku_rating = (
+    winner.gomoku_rating or 1200
+) + 25
+
+    if loser:
+
+        loser.gomoku_rating = max(
+        100,
+        (loser.gomoku_rating or 1200)
+        - 25
+    )
+
+
 
         try:
 
@@ -7539,6 +7805,32 @@ def check_gomoku_timeout():
                         + GOMOKU_WIN_REWARD
                     )
 
+                    winner.gomoku_wins = (
+    winner.gomoku_wins or 0
+) + 1
+                    loser = db.session.get(
+                    User,
+                    loser_id
+)
+
+                    if loser:
+
+                      loser.gomoku_losses = (
+                      loser.gomoku_losses or 0
+    ) + 1
+
+                      winner.gomoku_rating = (
+                      winner.gomoku_rating or 1200
+) + 25
+
+                    if loser:
+
+                      loser.gomoku_rating = max(
+        100,
+        (loser.gomoku_rating or 1200)
+        - 25
+    )
+
 
                     # ==================================
                     # 対局終了
@@ -7638,9 +7930,90 @@ gomoku_timeout_thread = threading.Thread(
 
 gomoku_timeout_thread.start()
 
+@app.route("/gomoku_ranking")
+def gomoku_ranking():
+
+    users = (
+        User.query
+        .order_by(
+            User.gomoku_rating.desc()
+        )
+        .limit(100)
+        .all()
+    )
+
+    champion = (
+        GomokuSeason.query
+        .order_by(
+            GomokuSeason.id.desc()
+        )
+        .first()
+    )
+
+    from datetime import datetime
+
+    season_end = datetime(
+      2027,
+      3,
+      31,
+      23,
+      59,
+      59
+)
+
+    days_left = (
+     season_end
+    -
+    datetime.now()
+).days
+
+    return render_template(
+        "gomoku_ranking.html",
+        users=users,
+        champion=champion,
+        days_left=days_left
+    )
+
+
+
+
+
+
 # -------------------------
 # ゲーム2：大富豪（自動マッチング＋5分でCPU補充）
 # -------------------------
+@app.route("/hexeve_home")
+def hexeve_home():
+
+    user_id = session.get(
+        "user_id"
+    )
+
+    if not user_id:
+        return redirect(
+            url_for("top")
+        )
+
+    return render_template(
+        "hexeve_home.html"
+    )
+
+@app.route("/hexeve_play")
+def hexeve_play():
+
+    user_id = session.get(
+        "user_id"
+    )
+
+    if not user_id:
+
+        return redirect(
+            url_for("top")
+        )
+
+    return render_template(
+        "hexeve_play.html"
+    )
 ENTRY_COST = 50
 
 REWARD_TABLE = {

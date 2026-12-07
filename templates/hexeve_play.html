@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>HEXEVE Battle</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    min-height:100vh;
+
+    color:white;
+
+    font-family:
+        "Segoe UI",
+        sans-serif;
+
+    background:
+        linear-gradient(
+            135deg,
+            #07111f,
+            #10192d,
+            #0a0918
+        );
+}
+
+/* =======================
+   レイアウト
+======================= */
+
+.wrapper{
+
+    max-width:1200px;
+
+    margin:auto;
+
+    padding:20px;
+}
+
+/* =======================
+   上部情報
+======================= */
+
+.top-bar{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    gap:12px;
+
+    margin-bottom:15px;
+}
+
+.info-card{
+
+    flex:1;
+
+    padding:15px;
+
+    border-radius:18px;
+
+    background:
+        rgba(255,255,255,.05);
+
+    border:
+        1px solid
+        rgba(255,255,255,.08);
+
+    text-align:center;
+}
+
+.info-label{
+
+    font-size:12px;
+
+    color:#89dfff;
+
+    font-weight:900;
+}
+
+.info-value{
+
+    margin-top:8px;
+
+    font-size:28px;
+
+    font-weight:900;
+}
+
+/* =======================
+   HEXEVE
+======================= */
+
+.title{
+
+    text-align:center;
+
+    font-size:52px;
+
+    font-weight:900;
+
+    margin-bottom:20px;
+
+    background:
+        linear-gradient(
+            90deg,
+            white,
+            #77e0ff,
+            #b68cff
+        );
+
+    -webkit-background-clip:text;
+
+    background-clip:text;
+
+    color:transparent;
+}
+
+/* =======================
+   メインカード
+======================= */
+
+.battle-card{
+
+    padding:20px;
+
+    border-radius:25px;
+
+    background:
+        rgba(255,255,255,.05);
+
+    border:
+        1px solid
+        rgba(255,255,255,.08);
+}
+
+/* =======================
+   盤面
+======================= */
+
+.board-wrapper{
+
+    display:flex;
+
+    justify-content:center;
+
+    overflow-x:auto;
+
+    padding:20px 0;
+}
+
+.board{
+
+    width:max-content;
+}
+
+.hex-row{
+
+    display:flex;
+
+    margin-top:-8px;
+}
+
+.hex-row:nth-child(even){
+
+    margin-left:32px;
+}
+
+.hex{
+
+    width:58px;
+
+    height:64px;
+
+    margin:2px;
+
+    background:#475569;
+
+    clip-path:polygon(
+        25% 0%,
+        75% 0%,
+        100% 50%,
+        75% 100%,
+        25% 100%,
+        0% 50%
+    );
+
+    cursor:pointer;
+
+    transition:.2s;
+}
+
+.hex:hover{
+
+    background:#60a5fa;
+}
+
+/* =======================
+   領土
+======================= */
+
+.territory-bar{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    margin-top:20px;
+}
+
+.territory{
+
+    flex:1;
+
+    margin:0 5px;
+
+    padding:15px;
+
+    text-align:center;
+
+    border-radius:16px;
+}
+
+.blue{
+
+    background:
+        rgba(0,150,255,.15);
+
+    border:
+        1px solid
+        rgba(0,150,255,.3);
+}
+
+.red{
+
+    background:
+        rgba(255,80,80,.15);
+
+    border:
+        1px solid
+        rgba(255,80,80,.3);
+}
+
+.territory-number{
+
+    font-size:28px;
+
+    font-weight:900;
+}
+
+/* =======================
+   ターン
+======================= */
+
+.turn-box{
+
+    margin-top:20px;
+
+    padding:15px;
+
+    text-align:center;
+
+    border-radius:18px;
+
+    background:
+        rgba(255,255,255,.05);
+
+    border:
+        1px solid
+        rgba(255,255,255,.08);
+
+    font-size:22px;
+
+    font-weight:900;
+}
+
+/* =======================
+   キャラクター
+======================= */
+
+.section-title{
+
+    margin-top:25px;
+
+    margin-bottom:10px;
+
+    font-weight:900;
+
+    color:#89dfff;
+}
+
+.character-area{
+
+    display:flex;
+
+    gap:12px;
+
+    justify-content:center;
+}
+
+.character{
+
+    width:80px;
+
+    height:80px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-size:36px;
+
+    border-radius:18px;
+
+    background:
+        rgba(255,255,255,.05);
+
+    border:
+        1px solid
+        rgba(255,255,255,.08);
+}
+
+/* =======================
+   手札
+======================= */
+
+.card-area{
+
+    display:flex;
+
+    gap:12px;
+
+    justify-content:center;
+
+    margin-top:10px;
+}
+
+.card{
+
+    width:75px;
+
+    height:100px;
+
+    border-radius:18px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:36px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #1f2937,
+            #374151
+        );
+
+    border:
+        1px solid
+        rgba(255,255,255,.1);
+
+    cursor:pointer;
+}
+
+/* =======================
+   スマホ
+======================= */
+
+@media(max-width:768px){
+
+    .title{
+
+        font-size:36px;
+    }
+
+    .info-value{
+
+        font-size:20px;
+    }
+
+    .hex{
+
+        width:40px;
+
+        height:46px;
+
+        margin:1px;
+    }
+
+    .hex-row:nth-child(even){
+
+        margin-left:22px;
+    }
+
+    .character{
+
+        width:60px;
+
+        height:60px;
+
+        font-size:28px;
+    }
+
+    .card{
+
+        width:58px;
+
+        height:80px;
+
+        font-size:28px;
+    }
+}
+
+.unit{
+
+    width:100%;
+
+    height:100%;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:26px;
+
+    font-weight:900;
+}
+
+.selected{
+
+    outline:4px solid #ffd700;
+
+    transform:scale(1.05);
+
+    z-index:10;
+}
+
+
+</style>
+
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <div class="top-bar">
+
+        <div class="info-card">
+
+            <div class="info-label">
+                ROUND
+            </div>
+
+            <div class="info-value">
+                1 / 3
+            </div>
+
+        </div>
+
+        <div class="info-card">
+
+            <div class="info-label">
+                TURN TIMER
+            </div>
+
+            <div class="info-value">
+                20
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="title">
+        HEXEVE
+    </div>
+
+    <div class="battle-card">
+
+        <div class="board-wrapper">
+
+            <div class="board">
+
+                {% for row in range(7) %}
+
+                <div class="hex-row">
+
+                    {% for col in range(7) %}
+
+                    <div
+                        class="hex"
+                        data-row="{{ row }}"
+                        data-col="{{ col }}"
+                    ></div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <div class="territory-bar">
+
+            <div class="territory blue">
+
+                🔵 領土
+
+                <div class="territory-number">
+                    0
+                </div>
+
+            </div>
+
+            <div class="territory red">
+
+                🔴 領土
+
+                <div class="territory-number">
+                    0
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="turn-box">
+
+            あなたのターン
+
+        </div>
+
+        <div class="section-title">
+            CHARACTER
+        </div>
+
+        <div class="character-area">
+
+            <div class="character">🛡</div>
+
+            <div class="character">⚔</div>
+
+            <div class="character">🏹</div>
+
+        </div>
+
+        <div class="section-title">
+            HAND
+        </div>
+
+        <div class="card-area">
+
+            <div class="card">🔥</div>
+
+            <div class="card">💚</div>
+
+            <div class="card">⚡</div>
+
+            <div class="card">🛡</div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+let selectedUnit = null;
+
+
+const units = [
+
+    {
+        player:"blue",
+        type:"guardian",
+        hp:8,
+        x:0,
+        y:2
+    },
+
+    {
+        player:"blue",
+        type:"knight",
+        hp:5,
+        x:0,
+        y:3
+    },
+
+    {
+        player:"blue",
+        type:"ranger",
+        hp:4,
+        x:0,
+        y:4
+    },
+
+    {
+        player:"red",
+        type:"guardian",
+        hp:8,
+        x:6,
+        y:2
+    },
+
+    {
+        player:"red",
+        type:"knight",
+        hp:5,
+        x:6,
+        y:3
+    },
+
+    {
+        player:"red",
+        type:"ranger",
+        hp:4,
+        x:6,
+        y:4
+    }
+
+];
+
+function renderUnits(){
+
+    hexes.forEach(
+        hex => {
+
+            hex.textContent = "";
+
+        }
+    );
+
+    units.forEach(unit => {
+
+        const target = document.querySelector(
+
+            `.hex[data-row="${unit.y}"][data-col="${unit.x}"]`
+
+        );
+
+        if(!target){
+            return;
+        }
+
+        if(
+            unit.type === "guardian"
+        ){
+
+            target.textContent = "🛡";
+
+        }
+
+        else if(
+            unit.type === "knight"
+        ){
+
+            target.innerHTML =
+`
+<div class="unit">
+    ⚔
+</div>
+`;
+
+        }
+
+        else{
+
+            target.textContent = "🏹";
+
+        }
+
+        target.style.outline =
+            selectedUnit === unit
+                ? "3px solid yellow"
+                : "";
+
+    });
+
+}
+
+/* ==================================
+   ゲーム状態
+================================== */
+
+let currentTurn = "blue";
+
+let turnTime = 20;
+
+let blueCount = 0;
+
+let redCount = 0;
+
+/* ==================================
+   DOM
+================================== */
+
+const hexes =
+    document.querySelectorAll(".hex");
+
+const turnBox =
+    document.querySelector(".turn-box");
+
+const timerValue =
+    document.querySelectorAll(
+        ".info-value"
+    )[1];
+
+const blueCounter =
+    document.querySelector(
+        ".blue .territory-number"
+    );
+
+const redCounter =
+    document.querySelector(
+        ".red .territory-number"
+    );
+
+/* ==================================
+   領土更新
+================================== */
+
+function updateTerritory() {
+
+    blueCount = 0;
+
+    redCount = 0;
+
+    hexes.forEach(hex => {
+
+        if (
+            hex.dataset.owner
+            === "blue"
+        ) {
+
+            blueCount++;
+
+        }
+
+        if (
+            hex.dataset.owner
+            === "red"
+        ) {
+
+            redCount++;
+
+        }
+
+    });
+
+    blueCounter.textContent =
+        blueCount;
+
+    redCounter.textContent =
+        redCount;
+}
+
+/* ==================================
+   ターン表示
+================================== */
+
+function updateTurnDisplay() {
+
+    if (
+        currentTurn
+        === "blue"
+    ) {
+
+        turnBox.textContent =
+            "🔵 あなたのターン";
+
+    } else {
+
+        turnBox.textContent =
+            "🔴 相手のターン";
+
+    }
+}
+
+/* ==================================
+   ターン切替
+================================== */
+
+function switchTurn() {
+
+    if (
+        currentTurn
+        === "blue"
+    ) {
+
+        currentTurn =
+            "red";
+
+    } else {
+
+        currentTurn =
+            "blue";
+
+    }
+
+    turnTime = 20;
+
+    updateTurnDisplay();
+}
+
+/* ==================================
+   HEXクリック
+================================== */
+
+hexes.forEach(hex => {
+
+    hex.addEventListener(
+        "click",
+        () => {
+
+            if (
+                hex.dataset.owner
+            ) {
+
+                return;
+            }
+
+            if (
+                currentTurn
+                === "blue"
+            ) {
+
+                hex.style.background =
+                    "#2196f3";
+
+                hex.dataset.owner =
+                    "blue";
+
+            } else {
+
+                hex.style.background =
+                    "#ef4444";
+
+                hex.dataset.owner =
+                    "red";
+
+            }
+
+            updateTerritory();
+
+            switchTurn();
+
+        }
+    );
+
+});
+
+/* ==================================
+   タイマー
+================================== */
+
+setInterval(() => {
+
+    turnTime--;
+
+    timerValue.textContent =
+        turnTime;
+
+    if (
+        turnTime <= 0
+    ) {
+
+        switchTurn();
+    }
+
+}, 1000);
+
+function isAdjacent(
+    x1,
+    y1,
+    x2,
+    y2
+){
+
+    const directions = [
+
+        [1,0],
+        [-1,0],
+
+        [0,1],
+        [0,-1],
+
+        [1,-1],
+        [-1,1]
+
+    ];
+
+    return directions.some(
+
+        ([dx,dy]) =>
+
+            x1 + dx === x2
+            &&
+            y1 + dy === y2
+
+    );
+
+}
+
+/* ==================================
+   初期化
+================================== */
+
+updateTerritory();
+
+updateTurnDisplay();
+
+renderUnits();
+
+if(
+    selectedUnit
+    &&
+    selectedUnit === unit
+){
+
+    target.classList.add(
+        "selected"
+    );
+
+}
+else{
+
+    target.classList.remove(
+        "selected"
+    );
+
+}
+
+if(unit){
+
+    return;
+}
+
+
+function getUnitAt(
+    row,
+    col
+){
+
+    return units.find(
+
+        unit =>
+
+            unit.x === col
+            &&
+            unit.y === row
+
+    );
+
+}
+
+hex.addEventListener(
+    "click",
+    () => {
+
+        const row =
+            Number(
+                hex.dataset.row
+            );
+
+        const col =
+            Number(
+                hex.dataset.col
+            );
+
+        const unit =
+            getUnitAt(
+                row,
+                col
+            );
+
+        if(unit){
+
+            selectedUnit =
+                unit;
+
+            renderUnits();
+
+            return;
+        }
+
+    }
+);
+
+</script>
