@@ -164,6 +164,54 @@ body{
     color:#8fd6ff;
 }
 
+.profile-detail{
+    margin-top:12px;
+
+    display:flex;
+    align-items:center;
+    gap:8px;
+
+    color:#d7e3f7;
+
+    font-size:17px;
+
+    font-weight:700;
+}
+
+.profile-currency{
+    margin-top:18px;
+
+    display:grid;
+    grid-template-columns:1fr 1fr;
+
+    gap:12px;
+}
+
+.currency-box{
+    padding:14px;
+
+    border-radius:14px;
+
+    text-align:center;
+
+    background:
+        rgba(255,255,255,.06);
+
+    border:
+        1px solid
+        rgba(255,255,255,.08);
+}
+
+.currency-value{
+    display:block;
+
+    margin-top:5px;
+
+    font-size:22px;
+
+    font-weight:900;
+}
+
 .verified{
 
     margin-top:12px;
@@ -293,6 +341,56 @@ body{
             </div>
 
             {% endif %}
+
+            {% if user.favorite_game %}
+
+<div class="profile-detail">
+
+    🎮 好きなゲーム：
+    {{ user.favorite_game }}
+
+</div>
+
+{% endif %}
+
+{% if user.login_time %}
+
+<div class="profile-detail">
+
+    🕒 ログイン時間：
+    {{ user.login_time }}
+
+</div>
+
+{% endif %}
+
+<div class="profile-currency">
+
+    <div class="currency-box">
+
+        ⭐ STAR
+
+        <span class="currency-value">
+
+            {{ user.stars or 0 }}
+
+        </span>
+
+    </div>
+
+    <div class="currency-box">
+
+        🪙 COIN
+
+        <span class="currency-value">
+
+            {{ user.coins or 0 }}
+
+        </span>
+
+    </div>
+
+</div>
 
             {% if user.address %}
 

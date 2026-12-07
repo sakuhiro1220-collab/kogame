@@ -227,6 +227,13 @@ class User(db.Model):
     nullable=False,
     default=False
 )
+    favorite_game = db.Column(
+    db.String(50)
+)
+
+    login_time = db.Column(
+    db.String(20)
+)
 
 class CoupleLink(db.Model):
 
@@ -1026,7 +1033,12 @@ def register():
     birthday = request.form.get("birthday", "")
     address = request.form.get("address", "")
     intro = request.form.get("intro", "")
+    favorite_game = request.form.get("favorite_game","")
 
+    login_time = request.form.get(
+    "login_time",
+    ""
+)
     # -------------------------
     # 入力チェック
     # -------------------------
@@ -1075,6 +1087,8 @@ def register():
         birthday=birthday,
         address=address,
         intro=intro,
+        favorite_game=favorite_game,
+        login_time=login_time,
         coins=0,
         stars=0,
         verified=False
