@@ -1089,6 +1089,142 @@ class HexeveCard(db.Model):
         db.String(30)
     )
 
+
+class HexeveCardMaster(db.Model):
+
+    __tablename__ = "hexeve_card_master"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    name = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    image_file = db.Column(
+        db.String(255),
+        nullable=False
+    )
+
+    cost = db.Column(
+        db.Integer,
+        default=1
+    )
+
+    description = db.Column(
+        db.Text
+    )
+
+
+
+class UserHexeveCard(db.Model):
+
+    __tablename__ = "user_hexeve_cards"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    user_id = db.Column(
+        db.String(100),
+        db.ForeignKey("users.id")
+    )
+
+    card_id = db.Column(
+        db.Integer,
+        db.ForeignKey(
+            "hexeve_card_master.id"
+        )
+    )
+
+    quantity = db.Column(
+        db.Integer,
+        default=1
+    )
+
+class HexeveShopItem(db.Model):
+
+    __tablename__ = "hexeve_shop_items"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    name = db.Column(
+        db.String(100)
+    )
+
+    coin_price = db.Column(
+        db.Integer
+    )
+
+    reward_type = db.Column(
+        db.String(50)
+    )
+
+    reward_value = db.Column(
+        db.String(200)
+    )
+
+class HexeveSeason(db.Model):
+
+    __tablename__ = "hexeve_seasons"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    season_name = db.Column(
+        db.String(50)
+    )
+
+    start_date = db.Column(
+        db.DateTime
+    )
+
+    end_date = db.Column(
+        db.DateTime
+    )
+
+    champion_user_id = db.Column(
+        db.String(100)
+    )
+
+
+
+class HexeveDeck(db.Model):
+
+    __tablename__ = "hexeve_decks"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    user_id = db.Column(
+        db.String(100),
+        db.ForeignKey("users.id"),
+        unique=True,
+        nullable=False
+    )
+
+    card_names = db.Column(
+        db.JSON,
+        nullable=False,
+        default=list
+    )
+
+    updated_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
 # =========================
 # Socket.IO
 # =========================
@@ -7980,7 +8116,7 @@ def gomoku_ranking():
 
 
 # -------------------------
-# ゲーム2：大富豪（自動マッチング＋5分でCPU補充）
+# ヘキシーブ
 # -------------------------
 @app.route("/hexeve_home")
 def hexeve_home():
@@ -7990,13 +8126,305 @@ def hexeve_home():
     )
 
     if not user_id:
+
         return redirect(
             url_for("top")
         )
 
-    return render_template(
-        "hexeve_home.html"
+    user = User.query.get(
+        user_id
     )
+
+    if not user:
+
+        return redirect(
+            url_for("top")
+        )
+
+    champion = (
+        User.query
+        .order_by(
+            User.hexeve_rating.desc()
+        )
+        .first()
+    )
+
+    top_players = (
+        User.query
+        .order_by(
+            User.hexeve_rating.desc()
+        )
+        .limit(3)
+        .all()
+    )
+
+    top1 = \
+        top_players[0] \
+        if len(top_players)>0 \
+        else None
+
+    top2 = \
+        top_players[1] \
+        if len(top_players)>1 \
+        else None
+
+    top3 = \
+        top_players[2] \
+        if len(top_players)>2 \
+        else None
+
+    rank = (
+        User.query
+        .filter(
+            User.hexeve_rating >
+            user.hexeve_rating
+        )
+        .count()
+        + 1
+    )
+
+    wins = user.hexeve_wins
+    losses = user.hexeve_losses
+
+    total = wins + losses
+
+    win_rate = (
+        round(
+            wins / total * 100,
+            1
+        )
+        if total > 0
+        else 0
+    )
+
+    return render_template(
+        "hexeve_home.html",
+        user=user,
+        champion=champion,
+        rank=rank,
+        win_rate=win_rate,
+        top1=top1,
+        top2=top2,
+        top3=top3,
+        deck_count=0
+    )
+
+@app.route("/hexeve_cards")
+def hexeve_cards():
+
+    user_id = session.get("user_id")
+
+    if not user_id:
+
+        return redirect(
+            url_for("top")
+        )
+
+    cards = [
+
+        {
+            "name":"ソードマン",
+            "file":"swordsman.png"
+        },
+
+        {
+            "name":"アーチャー",
+            "file":"archer.png"
+        },
+
+        {
+            "name":"ナイト",
+            "file":"knight.png"
+        },
+
+        {
+            "name":"アサシン",
+            "file":"assassin.png"
+        },
+
+        {
+            "name":"ヒーラー",
+            "file":"healer.png"
+        },
+
+        {
+            "name":"ゴーレム",
+            "file":"golem.png"
+        },
+
+        {
+            "name":"フロストランサー",
+            "file":"frostLancer.png"
+        },
+
+        {
+            "name":"ウィザード",
+            "file":"wizard.png"
+        },
+
+        {
+            "name":"ドラゴン",
+            "file":"dragon.png"
+        },
+
+        {
+            "name":"フェニックス",
+            "file":"phoenix.png"
+        },
+
+        {
+            "name":"ファイア",
+            "file":"fire.png"
+        },
+
+        {
+            "name":"ファイアボール",
+            "file":"fireball.png"
+        },
+
+        {
+            "name":"アイスランス",
+            "file":"icelance.png"
+        },
+
+        {
+            "name":"ライトニング",
+            "file":"lightning.png"
+        },
+
+        {
+            "name":"メテオ",
+            "file":"meteor.png"
+        },
+
+        {
+            "name":"ダークネス",
+            "file":"darkness.png"
+        },
+
+        {
+            "name":"ウィンドカッター",
+            "file":"windcutter.png"
+        },
+
+        {
+            "name":"アーマーブレイク",
+            "file":"armor break.png"
+        }
+
+    ]
+
+    return render_template(
+        "hexeve_cards.html",
+        cards=cards
+    )
+
+@app.route("/hexeve_deck")
+def hexeve_deck():
+
+    user_id = session.get("user_id")
+
+    if not user_id:
+        return redirect(
+            url_for("top")
+        )
+
+    cards = [
+
+        {"name":"ソードマン","file":"swordsman.png"},
+        {"name":"アーチャー","file":"archer.png"},
+        {"name":"ナイト","file":"knight.png"},
+        {"name":"アサシン","file":"assassin.png"},
+        {"name":"ヒーラー","file":"healer.png"},
+        {"name":"ゴーレム","file":"golem.png"},
+        {"name":"フロストランサー","file":"frostLancer.png"},
+        {"name":"ウィザード","file":"wizard.png"},
+        {"name":"ドラゴン","file":"dragon.png"},
+        {"name":"フェニックス","file":"phoenix.png"},
+        {"name":"ファイア","file":"fire.png"},
+        {"name":"ファイアボール","file":"fireball.png"},
+        {"name":"アイスランス","file":"icelance.png"},
+        {"name":"ライトニング","file":"lightning.png"},
+        {"name":"メテオ","file":"meteor.png"},
+        {"name":"ダークネス","file":"darkness.png"},
+        {"name":"ウィンドカッター","file":"windcutter.png"},
+        {"name":"アーマーブレイク","file":"armor break.png"}
+    ]
+
+    deck = (
+        HexeveDeck.query
+        .filter_by(
+            user_id=user_id
+        )
+        .first()
+    )
+
+    saved_cards = []
+
+    if deck:
+        saved_cards = deck.card_names
+
+    return render_template(
+        "hexeve_deck.html",
+        cards=cards,
+        saved_cards=saved_cards
+    )
+
+
+@app.route(
+    "/save_hexeve_deck",
+    methods=["POST"]
+)
+def save_hexeve_deck():
+
+    user_id = session.get(
+        "user_id"
+    )
+
+    if not user_id:
+
+        return jsonify({
+            "success":False
+        })
+
+    data = request.get_json()
+
+    cards = data.get(
+        "cards",
+        []
+    )
+
+    if len(cards) != 10:
+
+        return jsonify({
+            "success":False,
+            "message":"10枚必要です"
+        })
+
+    deck = (
+        HexeveDeck.query
+        .filter_by(
+            user_id=user_id
+        )
+        .first()
+    )
+
+    if not deck:
+
+        deck = HexeveDeck(
+            user_id=user_id
+        )
+
+        db.session.add(deck)
+
+    deck.card_names = cards
+
+    db.session.commit()
+
+    return jsonify({
+        "success":True
+    })
+
 
 @app.route("/hexeve_play")
 def hexeve_play():
@@ -8014,6 +8442,8 @@ def hexeve_play():
     return render_template(
         "hexeve_play.html"
     )
+
+
 ENTRY_COST = 50
 
 REWARD_TABLE = {

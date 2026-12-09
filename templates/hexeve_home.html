@@ -1,366 +1,909 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-
 <meta charset="UTF-8">
 
 <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
->
+name="viewport"
+content="width=device-width,initial-scale=1.0">
 
 <title>HEXEVE</title>
 
 <style>
 
 *{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+:root{
+
+--gold:#ffd700;
+--gold2:#ffea73;
+
+--blue:#17b8ff;
+--blue2:#61deff;
+
+--purple:#8c6bff;
+
+--bg1:#050816;
+--bg2:#0b1225;
+--bg3:#02040b;
+
+--glass:
+rgba(255,255,255,.05);
+
+--border:
+rgba(255,255,255,.09);
+
 }
 
 body{
 
-    min-height:100vh;
+font-family:
+"Segoe UI",
+sans-serif;
 
-    color:white;
+min-height:100vh;
 
-    font-family:
-        "Segoe UI",
-        sans-serif;
+overflow-x:hidden;
 
-    background:
-        linear-gradient(
-            135deg,
-            #07111f,
-            #10192d,
-            #0a0918
-        );
+color:white;
+
+background:
+linear-gradient(
+135deg,
+var(--bg1),
+var(--bg2),
+var(--bg3)
+);
+
 }
+
+/* =======================
+BACKGROUND
+======================= */
+
+.hex-bg{
+
+position:fixed;
+
+top:0;
+left:0;
+
+width:100%;
+height:100%;
+
+pointer-events:none;
+
+opacity:.08;
+
+background-image:
+
+linear-gradient(
+30deg,
+#ffd700 12%,
+transparent 12.5%,
+transparent 87%,
+#ffd700 87.5%
+),
+
+linear-gradient(
+150deg,
+#ffd700 12%,
+transparent 12.5%,
+transparent 87%,
+#ffd700 87.5%
+);
+
+background-size:
+100px 173px;
+
+animation:
+hexMove 35s linear infinite;
+
+}
+
+@keyframes hexMove{
+
+from{
+transform:
+translateY(0);
+}
+
+to{
+transform:
+translateY(-173px);
+}
+
+}
+
+/* =======================
+LAYOUT
+======================= */
 
 .container{
 
-    max-width:900px;
+width:95%;
 
-    margin:auto;
+max-width:1200px;
 
-    padding:20px;
+margin:auto;
+
+padding:
+20px
+20px
+100px;
+
+position:relative;
+z-index:5;
+
 }
+
+.glass{
+
+background:
+rgba(255,255,255,.05);
+
+backdrop-filter:
+blur(15px);
+
+border:
+1px solid var(--border);
+
+}
+
+/* =======================
+PROFILE BAR
+======================= */
+
+.profile-bar{
+
+margin-bottom:20px;
+
+display:grid;
+
+grid-template-columns:
+repeat(4,1fr);
+
+gap:12px;
+
+}
+
+.profile-card{
+
+padding:15px;
+
+border-radius:18px;
+
+text-align:center;
+
+background:
+rgba(255,255,255,.05);
+
+border:
+1px solid rgba(255,255,255,.08);
+
+box-shadow:
+0 0 15px rgba(0,0,0,.25);
+
+}
+
+.profile-label{
+
+font-size:12px;
+
+color:#a5b2c7;
+
+margin-bottom:5px;
+
+}
+
+.profile-value{
+
+font-size:22px;
+
+font-weight:900;
+
+}
+
+/* =======================
+SEASON
+======================= */
 
 .season-card{
 
-    text-align:center;
+padding:24px;
 
-    padding:18px;
+border-radius:25px;
 
-    border-radius:20px;
+text-align:center;
 
-    background:
-        rgba(255,215,0,.08);
+background:
+rgba(255,215,0,.08);
 
-    border:
-        1px solid
-        rgba(255,215,0,.2);
+border:
+1px solid
+rgba(255,215,0,.25);
 
-    margin-bottom:25px;
 }
 
 .season-title{
 
-    font-size:26px;
+font-size:34px;
 
-    font-weight:900;
+font-weight:900;
 
-    color:#ffd700;
+color:
+var(--gold);
+
 }
 
 .season-date{
 
-    margin-top:8px;
+margin-top:10px;
 
-    color:#ffe38a;
+color:
+var(--gold2);
+
 }
+
+.countdown{
+
+margin-top:15px;
+
+font-size:24px;
+
+font-weight:900;
+
+color:
+var(--blue2);
+
+}
+
+/* =======================
+LOGO
+======================= */
 
 .logo{
 
-    text-align:center;
+text-align:center;
 
-    font-size:72px;
+font-size:90px;
 
-    margin-top:10px;
+margin-top:18px;
+
+animation:
+logoFloat
+4s ease-in-out infinite;
+
 }
 
-h1{
+@keyframes logoFloat{
 
-    text-align:center;
-
-    font-size:60px;
-
-    margin-top:10px;
-
-    background:
-        linear-gradient(
-            90deg,
-            #ffffff,
-            #7de2ff,
-            #b48fff
-        );
-
-    -webkit-background-clip:text;
-
-    background-clip:text;
-
-    color:transparent;
+0%{
+transform:
+translateY(0);
 }
 
-.description{
-
-    text-align:center;
-
-    margin-top:15px;
-
-    line-height:1.8;
-
-    color:#9fb3cb;
+50%{
+transform:
+translateY(-12px);
 }
 
-.champion-card{
-
-    margin-top:30px;
-
-    padding:25px;
-
-    border-radius:20px;
-
-    text-align:center;
-
-    background:
-        rgba(255,255,255,.05);
-
-    border:
-        1px solid
-        rgba(255,255,255,.08);
+100%{
+transform:
+translateY(0);
 }
 
-.champion-label{
-
-    color:#ffd700;
-
-    font-size:14px;
-
-    font-weight:900;
 }
 
-.champion-name{
+.title{
 
-    margin-top:10px;
+font-size:72px;
 
-    font-size:30px;
+font-weight:900;
 
-    font-weight:900;
+text-align:center;
+
+background:
+linear-gradient(
+90deg,
+#fff,
+#7ee8ff,
+#b98cff
+);
+
+-webkit-background-clip:text;
+
+background-clip:text;
+
+color:transparent;
+
 }
 
-.champion-rating{
+.subtitle{
 
-    margin-top:8px;
+margin-top:12px;
 
-    color:#78deff;
+text-align:center;
+
+color:#b6c5d7;
+
+line-height:1.8;
+
 }
+
+/* =======================
+KING
+======================= */
+
+.king-card{
+
+margin-top:30px;
+
+padding:30px;
+
+border-radius:25px;
+
+text-align:center;
+
+background:
+linear-gradient(
+135deg,
+rgba(255,215,0,.15),
+rgba(255,255,255,.06)
+);
+
+border:
+1px solid
+rgba(255,215,0,.35);
+
+box-shadow:
+0 0 40px
+rgba(255,215,0,.12);
+
+}
+
+.king-avatar{
+
+width:110px;
+
+height:110px;
+
+object-fit:cover;
+
+border-radius:50%;
+
+margin-top:15px;
+
+border:
+4px solid
+var(--gold);
+
+box-shadow:
+0 0 25px
+rgba(255,215,0,.5);
+
+}
+
+.king-name{
+
+font-size:32px;
+
+font-weight:900;
+
+margin-top:15px;
+
+}
+
+.king-rating{
+
+margin-top:8px;
+
+color:
+var(--blue2);
+
+font-weight:700;
+
+}
+
+/* =======================
+ONLINE PANEL
+======================= */
+
+.server-box{
+
+margin-top:25px;
+
+padding:25px;
+
+border-radius:25px;
+
+}
+
+.server-grid{
+
+display:grid;
+
+grid-template-columns:
+repeat(3,1fr);
+
+gap:15px;
+
+margin-top:15px;
+
+}
+
+.server-item{
+
+padding:18px;
+
+text-align:center;
+
+border-radius:18px;
+
+background:
+rgba(255,255,255,.04);
+
+}
+
+.server-number{
+
+font-size:32px;
+
+font-weight:900;
+
+color:
+var(--blue2);
+
+}
+
+/* =======================
+TOP3
+======================= */
+
+.ranking-box{
+
+margin-top:25px;
+
+padding:25px;
+
+border-radius:25px;
+
+}
+
+.rank-card{
+
+margin-top:10px;
+
+padding:15px;
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+border-radius:15px;
+
+background:
+rgba(255,255,255,.04);
+
+}
+
+.gold{
+
+border-left:
+5px solid #ffd700;
+
+}
+
+.silver{
+
+border-left:
+5px solid #cfcfcf;
+
+}
+
+.bronze{
+
+border-left:
+5px solid #d4925d;
+
+}
+
+/* =======================
+MAIN BUTTON
+======================= */
+
+.hero-btn{
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+text-decoration:none;
+
+margin-top:25px;
+
+height:120px;
+
+font-size:28px;
+
+font-weight:900;
+
+color:white;
+
+border-radius:25px;
+
+background:
+linear-gradient(
+135deg,
+var(--blue),
+var(--purple)
+);
+
+box-shadow:
+0 0 40px
+rgba(23,184,255,.35);
+
+animation:
+pulse 2s infinite;
+
+}
+
+@keyframes pulse{
+
+0%{
+transform:scale(1);
+}
+
+50%{
+transform:scale(1.02);
+}
+
+100%{
+transform:scale(1);
+}
+
+}
+
+/* =======================
+MENU
+======================= */
 
 .menu-grid{
 
-    display:grid;
+display:grid;
 
-    grid-template-columns:
-        repeat(3,1fr);
+grid-template-columns:
+repeat(2,1fr);
 
-    gap:12px;
+gap:15px;
 
-    margin-top:25px;
+margin-top:25px;
+
 }
 
 .menu-btn{
 
-    display:flex;
+height:100px;
 
-    justify-content:center;
+border-radius:20px;
 
-    align-items:center;
+display:flex;
 
-    height:90px;
+justify-content:center;
 
-    text-decoration:none;
+align-items:center;
 
-    color:white;
+text-decoration:none;
 
-    border-radius:18px;
+font-weight:900;
 
-    background:
-        rgba(255,255,255,.05);
+color:white;
 
-    border:
-        1px solid
-        rgba(255,255,255,.08);
+background:
+rgba(255,255,255,.05);
 
-    font-weight:900;
+border:
+1px solid rgba(255,255,255,.08);
 
-    transition:.2s;
+transition:.25s;
+
 }
 
 .menu-btn:hover{
 
-    transform:translateY(-3px);
+transform:
+translateY(-4px);
 
-    background:
-        rgba(255,255,255,.09);
+background:
+rgba(255,255,255,.09);
+
 }
 
-.match-btn{
+/* =======================
+SHOP
+======================= */
 
-    width:100%;
+.shop-grid{
 
-    margin-top:25px;
+display:grid;
 
-    padding:22px;
+grid-template-columns:
+repeat(2,1fr);
 
-    border:none;
+gap:15px;
 
-    border-radius:18px;
+margin-top:25px;
 
-    cursor:pointer;
-
-    color:white;
-
-    font-size:20px;
-
-    font-weight:900;
-
-    background:
-        linear-gradient(
-            135deg,
-            #12a7ff,
-            #815cff
-        );
-
-    box-shadow:
-        0 10px 35px
-        rgba(
-            18,
-            167,
-            255,
-            .3
-        );
 }
 
-.back-btn{
+.shop-card{
 
-    display:block;
+padding:20px;
 
-    margin-top:15px;
+border-radius:20px;
 
-    text-align:center;
+text-align:center;
 
-    text-decoration:none;
+background:
+rgba(255,255,255,.04);
 
-    color:white;
+border:
+1px solid rgba(255,255,255,.08);
 
-    background:
-        rgba(255,255,255,.05);
-
-    border:
-        1px solid
-        rgba(255,255,255,.08);
-
-    padding:18px;
-
-    border-radius:18px;
 }
 
-.feature-box{
+.shop-price{
 
-    margin-top:25px;
+margin-top:10px;
 
-    display:grid;
+font-size:22px;
 
-    gap:12px;
+font-weight:900;
+
+color:
+var(--gold);
+
 }
 
-.feature{
+/* =======================
+NEWS
+======================= */
 
-    padding:14px;
+.news-box{
 
-    border-radius:14px;
+margin-top:25px;
 
-    background:
-        rgba(255,255,255,.05);
+padding:25px;
 
-    color:#c3d0e4;
+border-radius:25px;
 
-    text-align:left;
 }
+
+.news-item{
+
+padding:15px;
+
+margin-top:10px;
+
+border-radius:15px;
+
+background:
+rgba(255,255,255,.04);
+
+}
+
+/* =======================
+BOTTOM NAV
+======================= */
+
+.bottom-nav{
+
+display:none;
+
+position:fixed;
+
+left:0;
+right:0;
+bottom:0;
+
+height:65px;
+
+z-index:9999;
+
+background:
+rgba(4,7,14,.96);
+
+backdrop-filter:
+blur(12px);
+
+border-top:
+1px solid rgba(255,255,255,.08);
+
+}
+
+.bottom-nav a{
+
+flex:1;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+text-decoration:none;
+
+font-size:24px;
+
+color:white;
+
+}
+
+/* =======================
+MOBILE
+======================= */
 
 @media(max-width:768px){
 
-    h1{
+.profile-bar{
 
-        font-size:42px;
-    }
+grid-template-columns:
+repeat(2,1fr);
 
-    .logo{
+}
 
-        font-size:58px;
-    }
+.server-grid{
 
-    .menu-grid{
+grid-template-columns:
+1fr;
 
-        grid-template-columns:1fr;
-    }
+}
 
-    .menu-btn{
+.menu-grid{
 
-        height:70px;
-    }
+grid-template-columns:
+1fr;
 
-    .match-btn{
+}
 
-        font-size:18px;
-    }
+.shop-grid{
+
+grid-template-columns:
+1fr;
+
+}
+
+.title{
+
+font-size:44px;
+
+}
+
+.logo{
+
+font-size:62px;
+
+}
+
+.king-avatar{
+
+width:85px;
+height:85px;
+
+}
+
+.bottom-nav{
+
+display:flex;
+
+}
+
+.container{
+
+padding-bottom:90px;
+
+}
+
 }
 
 </style>
-
 </head>
 
 <body>
 
+<div class="hex-bg"></div>
+
 <div class="container">
+
+    <!-- ================================= -->
+    <!-- PLAYER BAR -->
+    <!-- ================================= -->
+
+    <div class="profile-bar">
+
+        <div class="profile-card">
+            <div class="profile-label">
+                PLAYER
+            </div>
+            <div class="profile-value">
+                {{ user.name }}
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <div class="profile-label">
+                RATING
+            </div>
+            <div class="profile-value">
+                🏆 {{ user.hexeve_rating }}
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <div class="profile-label">
+                RANK
+            </div>
+            <div class="profile-value">
+                👑 #{{ rank }}
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <div class="profile-label">
+                WIN RATE
+            </div>
+            <div class="profile-value">
+                ⚔️ {{ win_rate }}%
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================================= -->
+    <!-- SEASON -->
+    <!-- ================================= -->
 
     <div class="season-card">
 
         <div class="season-title">
-
             👑 Season 1
-
         </div>
 
         <div class="season-date">
+            終了日 2027/03/31
+        </div>
 
-            終了日
-            2027/03/31
+        <div
+        id="countdown"
+        class="countdown">
+
+            ⏰ 読み込み中...
 
         </div>
 
     </div>
+
+    <!-- ================================= -->
+    <!-- LOGO -->
+    <!-- ================================= -->
 
     <div class="logo">
         👑
     </div>
 
-    <h1>
+    <div class="title">
         HEXEVE
-    </h1>
+    </div>
 
-    <div class="description">
+    <div class="subtitle">
 
         領土を奪い、王座を掴め。<br>
 
@@ -370,88 +913,623 @@ h1{
 
     </div>
 
-    <div class="champion-card">
+    <!-- ================================= -->
+    <!-- CURRENT KING -->
+    <!-- ================================= -->
 
-        <div class="champion-label">
+    <div class="king-card">
 
-            👑 現在の王者
+        <div class="season-title">
 
-        </div>
-
-        <div class="champion-name">
-
-            Coming Soon
+            👑 CURRENT KING
 
         </div>
 
-        <div class="champion-rating">
+        <img
+        src="{{ champion.photo_url if champion else '/static/default_avatar.png' }}"
+        class="king-avatar">
 
-            初代王者を目指そう
+        <div class="king-name">
+
+            {% if champion %}
+                {{ champion.name }}
+            {% else %}
+                Coming Soon
+            {% endif %}
+
+        </div>
+
+        <div class="king-rating">
+
+            {% if champion %}
+                Rating {{ champion.hexeve_rating }}
+            {% else %}
+                初代王者を目指せ
+            {% endif %}
 
         </div>
 
     </div>
+
+    <!-- ================================= -->
+    <!-- SERVER STATUS -->
+    <!-- ================================= -->
+
+    <div class="server-box glass">
+
+        <h2>
+            🌐 サーバー状況
+        </h2>
+
+        <div class="server-grid">
+
+            <div class="server-item">
+
+                <div
+                id="onlinePlayers"
+                class="server-number">
+
+                    0
+
+                </div>
+
+                ONLINE
+
+            </div>
+
+            <div class="server-item">
+
+                <div
+                id="matchingPlayers"
+                class="server-number">
+
+                    0
+
+                </div>
+
+                MATCHING
+
+            </div>
+
+            <div class="server-item">
+
+                <div
+                id="battlePlayers"
+                class="server-number">
+
+                    0
+
+                </div>
+
+                BATTLE
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================================= -->
+    <!-- TOP3 -->
+    <!-- ================================= -->
+
+    <div class="ranking-box glass">
+
+        <h2>
+            🏆 TOP 3 PLAYERS
+        </h2>
+
+        <div class="rank-card gold">
+
+            <span>
+                🥇 {{ top1.name if top1 else '---' }}
+            </span>
+
+            <span>
+                {{ top1.hexeve_rating if top1 else '---' }}
+            </span>
+
+        </div>
+
+        <div class="rank-card silver">
+
+            <span>
+                🥈 {{ top2.name if top2 else '---' }}
+            </span>
+
+            <span>
+                {{ top2.hexeve_rating if top2 else '---' }}
+            </span>
+
+        </div>
+
+        <div class="rank-card bronze">
+
+            <span>
+                🥉 {{ top3.name if top3 else '---' }}
+            </span>
+
+            <span>
+                {{ top3.hexeve_rating if top3 else '---' }}
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- ================================= -->
+    <!-- MATCH BUTTON -->
+    <!-- ================================= -->
+
+    <a
+    href="/hexeve_play"
+    class="hero-btn">
+
+        ⚔️ 戦場へ向かう
+
+    </a>
+
+    <!-- ================================= -->
+    <!-- MAIN MENU -->
+    <!-- ================================= -->
 
     <div class="menu-grid">
 
         <a
-            href="/hexeve_ranking"
-            class="menu-btn"
-        >
+        href="/hexeve_deck"
+        class="menu-btn">
+
+            🃏 デッキ編成
+
+        </a>
+
+        <a
+        href="/hexeve_cards"
+        class="menu-btn">
+
+            🗂 カード図鑑
+
+        </a>
+
+        <a
+        href="/hexeve_shop"
+        class="menu-btn">
+
+            🏪 ショップ
+
+        </a>
+
+        <a
+        href="/hexeve_ranking"
+        class="menu-btn">
+
             🏆 ランキング
+
         </a>
 
         <a
-            href="/hall_of_fame"
-            class="menu-btn"
-        >
+        href="/hall_of_fame"
+        class="menu-btn">
+
             👑 王者の殿堂
+
         </a>
 
         <a
-            href="/hexeve_rules"
-            class="menu-btn"
-        >
+        href="/hexeve_rules"
+        class="menu-btn">
+
             📖 ルール
+
+        </a>
+
+        <a
+        href="/hexeve_news"
+        class="menu-btn">
+
+            📢 お知らせ
+
+        </a>
+
+        <a
+        href="/hexeve_rewards"
+        class="menu-btn">
+
+            🎖 シーズン報酬
+
         </a>
 
     </div>
 
-    <div class="feature-box">
+    <!-- ================================= -->
+    <!-- DECK STATUS -->
+    <!-- ================================= -->
 
-        <div class="feature">
-            ⚔️ 最大3ラウンド制
-        </div>
+    <div class="ranking-box glass">
 
-        <div class="feature">
-            🕒 1ターン20秒
-        </div>
+        <h2>
+            🃏 MY DECK
+        </h2>
 
-        <div class="feature">
-            🏆 シーズンランキング対応
-        </div>
+        <div class="rank-card">
 
-        <div class="feature">
-            👑 王者は限定報酬獲得
+            <span>
+                現在のデッキ
+            </span>
+
+            <span>
+
+                {{ deck_count|default(0) }}/10
+
+            </span>
+
         </div>
 
     </div>
 
-    <button
-        class="match-btn"
-        onclick="location.href='/hexeve_play'"
-    >
-        ⚔️ マッチング開始
-    </button>
+    <!-- ================================= -->
+    <!-- SHOP -->
+    <!-- ================================= -->
 
-    <a
-        href="/game_home"
-        class="back-btn"
-    >
-        ← ゲーム一覧へ戻る
-    </a>
+    <div class="shop-grid">
+
+        <div class="shop-card">
+            <h3>📦 ノーマル</h3>
+            <div class="shop-price">
+                50 Coin
+            </div>
+        </div>
+
+        <div class="shop-card">
+            <h3>📦 レア</h3>
+            <div class="shop-price">
+                200 Coin
+            </div>
+        </div>
+
+        <div class="shop-card">
+            <h3>📦 エピック</h3>
+            <div class="shop-price">
+                500 Coin
+            </div>
+        </div>
+
+        <div class="shop-card">
+            <h3>📦 レジェンド</h3>
+            <div class="shop-price">
+                1000 Coin
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================================= -->
+    <!-- NEWS -->
+    <!-- ================================= -->
+
+    <div class="news-box glass">
+
+        <h2>
+            📢 NEWS
+        </h2>
+
+        <div class="news-item">
+            Season 1 開幕
+        </div>
+
+        <div class="news-item">
+            レジェンドカード実装予定
+        </div>
+
+        <div class="news-item">
+            王者システム近日公開
+        </div>
+
+    </div>
+
+    <!-- ================================= -->
+    <!-- MOBILE NAV -->
+    <!-- ================================= -->
+
+    <div class="bottom-nav">
+
+        <a href="/hexeve_play">
+            ⚔️
+        </a>
+
+        <a href="/hexeve_deck">
+            🃏
+        </a>
+
+        <a href="/hexeve_shop">
+            🏪
+        </a>
+
+        <a href="/hexeve_ranking">
+            🏆
+        </a>
+
+        <a href="/profile">
+            👤
+        </a>
+
+    </div>
 
 </div>
 
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<script>
+
+/* =====================================
+SEASON COUNTDOWN
+===================================== */
+
+const seasonEnd =
+new Date(
+"2027-03-31T23:59:59"
+);
+
+function updateCountdown(){
+
+    const now = new Date();
+
+    const diff =
+    seasonEnd - now;
+
+    if(diff <= 0){
+
+        document
+        .getElementById(
+            "countdown"
+        )
+        .innerHTML =
+        "👑 Season End";
+
+        return;
+    }
+
+    const days =
+    Math.floor(
+        diff /
+        (
+            1000 *
+            60 *
+            60 *
+            24
+        )
+    );
+
+    const hours =
+    Math.floor(
+        (
+            diff %
+            (
+                1000*
+                60*
+                60*
+                24
+            )
+        ) /
+        (
+            1000*
+            60*
+            60
+        )
+    );
+
+    document
+    .getElementById(
+        "countdown"
+    )
+    .innerHTML =
+    `⏰ 残り ${days}日 ${hours}時間`;
+
+}
+
+updateCountdown();
+
+setInterval(
+    updateCountdown,
+    1000
+);
+
+/* =====================================
+SOCKET.IO
+===================================== */
+
+const socket =
+io();
+
+/* =====================================
+ONLINE STATUS
+===================================== */
+
+socket.on(
+"hexeve_stats",
+(data)=>{
+
+    if(data.online !== undefined){
+
+        document
+        .getElementById(
+            "onlinePlayers"
+        )
+        .innerText =
+        data.online;
+
+    }
+
+    if(data.matching !== undefined){
+
+        document
+        .getElementById(
+            "matchingPlayers"
+        )
+        .innerText =
+        data.matching;
+
+    }
+
+    if(data.battle !== undefined){
+
+        document
+        .getElementById(
+            "battlePlayers"
+        )
+        .innerText =
+        data.battle;
+
+    }
+
+});
+
+/* =====================================
+DEMO
+SocketIO実装前の保険
+===================================== */
+
+setTimeout(()=>{
+
+    const online =
+    document.getElementById(
+        "onlinePlayers"
+    );
+
+    const matching =
+    document.getElementById(
+        "matchingPlayers"
+    );
+
+    const battle =
+    document.getElementById(
+        "battlePlayers"
+    );
+
+    if(
+        online.innerText === "0"
+    ){
+
+        setInterval(()=>{
+
+            online.innerText =
+            50 +
+            Math.floor(
+                Math.random()*30
+            );
+
+            matching.innerText =
+            3 +
+            Math.floor(
+                Math.random()*12
+            );
+
+            battle.innerText =
+            5 +
+            Math.floor(
+                Math.random()*20
+            );
+
+        },3000);
+
+    }
+
+},1500);
+
+/* =====================================
+SHOP EFFECT
+===================================== */
+
+document
+.querySelectorAll(
+".shop-card"
+)
+.forEach(card=>{
+
+    card.addEventListener(
+        "mouseenter",
+        ()=>{
+
+            card.style.transform =
+            "translateY(-5px)";
+
+        }
+    );
+
+    card.addEventListener(
+        "mouseleave",
+        ()=>{
+
+            card.style.transform =
+            "translateY(0px)";
+
+        }
+    );
+
+});
+
+/* =====================================
+MENU EFFECT
+===================================== */
+
+document
+.querySelectorAll(
+".menu-btn"
+)
+.forEach(btn=>{
+
+    btn.addEventListener(
+        "mouseenter",
+        ()=>{
+
+            btn.style.boxShadow =
+            "0 0 20px rgba(23,184,255,.35)";
+
+        }
+    );
+
+    btn.addEventListener(
+        "mouseleave",
+        ()=>{
+
+            btn.style.boxShadow =
+            "none";
+
+        }
+    );
+
+});
+
+/* =====================================
+KING GLOW
+===================================== */
+
+const kingCard =
+document.querySelector(
+".king-card"
+);
+
+if(kingCard){
+
+    let glow = true;
+
+    setInterval(()=>{
+
+        kingCard.style.boxShadow =
+        glow
+        ?
+        "0 0 50px rgba(255,215,0,.25)"
+        :
+        "0 0 25px rgba(255,215,0,.10)";
+
+        glow = !glow;
+
+    },1500);
+
+}
+
+</script>
+
 </body>
+
 </html>

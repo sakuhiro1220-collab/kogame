@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width,initial-scale=1.0">
+
+<title>
+HEXEVE CARD COLLECTION
+</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+
+font-family:
+"Segoe UI",
+sans-serif;
+
+background:
+linear-gradient(
+135deg,
+#050816,
+#0a1124,
+#03050d
+);
+
+color:white;
+
+min-height:100vh;
+
+}
+
+.container{
+
+width:95%;
+
+max-width:1200px;
+
+margin:auto;
+
+padding:20px;
+
+}
+
+.logo{
+
+font-size:60px;
+
+text-align:center;
+
+}
+
+.title{
+
+font-size:52px;
+
+font-weight:900;
+
+text-align:center;
+
+background:
+linear-gradient(
+90deg,
+#ffffff,
+#7ee8ff,
+#b37cff
+);
+
+-webkit-background-clip:text;
+
+background-clip:text;
+
+color:transparent;
+
+}
+
+.subtitle{
+
+text-align:center;
+
+margin-top:10px;
+
+color:#aebfd5;
+
+}
+
+.search-box{
+
+margin-top:25px;
+
+}
+
+.search-input{
+
+width:100%;
+
+padding:16px;
+
+border:none;
+
+outline:none;
+
+border-radius:18px;
+
+background:
+rgba(255,255,255,.06);
+
+color:white;
+
+font-size:16px;
+
+}
+
+.count-box{
+
+margin-top:15px;
+
+padding:15px;
+
+border-radius:16px;
+
+background:
+rgba(255,255,255,.05);
+
+text-align:center;
+
+font-weight:900;
+
+}
+
+.cards-grid{
+
+display:grid;
+
+grid-template-columns:
+repeat(auto-fill,minmax(220px,1fr));
+
+gap:18px;
+
+margin-top:25px;
+
+}
+
+.card{
+
+background:
+rgba(255,255,255,.05);
+
+border:
+1px solid
+rgba(255,255,255,.08);
+
+border-radius:20px;
+
+overflow:hidden;
+
+transition:.25s;
+
+}
+
+.card:hover{
+
+transform:
+translateY(-5px);
+
+}
+
+.card-image{
+
+width:100%;
+
+height:300px;
+
+object-fit:cover;
+
+display:block;
+
+}
+
+.card-info{
+
+padding:15px;
+
+}
+
+.card-name{
+
+font-size:20px;
+
+font-weight:900;
+
+}
+
+.card-type{
+
+margin-top:8px;
+
+color:#7edcff;
+
+font-size:14px;
+
+}
+
+.deck-btn{
+
+width:100%;
+
+margin-top:12px;
+
+padding:12px;
+
+border:none;
+
+border-radius:12px;
+
+cursor:pointer;
+
+font-weight:900;
+
+color:white;
+
+background:
+linear-gradient(
+135deg,
+#14a8ff,
+#795dff
+);
+
+}
+
+.back-btn{
+
+display:block;
+
+margin-top:30px;
+
+padding:18px;
+
+border-radius:18px;
+
+text-align:center;
+
+text-decoration:none;
+
+color:white;
+
+background:
+rgba(255,255,255,.05);
+
+}
+
+@media(max-width:768px){
+
+.title{
+
+font-size:36px;
+
+}
+
+.card-image{
+
+height:240px;
+
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="logo">
+🗂
+</div>
+
+<div class="title">
+CARD COLLECTION
+</div>
+
+<div class="subtitle">
+HEXEVE 全カード一覧
+</div>
+
+<div class="search-box">
+
+<input
+type="text"
+id="searchInput"
+class="search-input"
+placeholder="カード名で検索">
+
+</div>
+
+<div class="count-box">
+
+所持カード
+
+{{ cards|length }}
+
+枚
+
+</div>
+
+<div
+class="cards-grid"
+id="cardsGrid">
+
+{% for card in cards %}
+
+<div
+class="card"
+data-name="{{ card.name }}">
+
+<img
+
+src="{{ url_for(
+'static',
+filename='hexevecards/' + card.file
+) }}"
+
+class="card-image">
+
+<div class="card-info">
+
+<div class="card-name">
+
+{{ card.name }}
+
+</div>
+
+<div class="card-type">
+
+HEXEVE CARD
+
+</div>
+
+<button
+class="deck-btn">
+
+🃏 デッキへ追加
+
+</button>
+
+</div>
+
+</div>
+
+
+{% endfor %}
+
+</div>
+
+<a
+href="/hexeve_home"
+class="back-btn">
+
+← HEXEVE HOME
+
+</a>
+
+</div>
+
+<!-- =====================
+CARD MODAL
+===================== -->
+
+<div
+id="cardModal"
+class="modal">
+
+<div class="modal-content">
+
+<span
+id="closeModal"
+class="close-btn">
+
+✕
+
+</span>
+
+<img
+id="modalImage"
+class="modal-image">
+
+<div
+id="modalName"
+class="modal-name">
+
+</div>
+
+</div>
+
+</div>
+
+<style>
+
+.modal{
+
+display:none;
+
+position:fixed;
+
+top:0;
+left:0;
+
+width:100%;
+height:100%;
+
+background:
+rgba(0,0,0,.85);
+
+z-index:9999;
+
+justify-content:center;
+
+align-items:center;
+
+padding:20px;
+
+}
+
+.modal-content{
+
+max-width:500px;
+
+width:100%;
+
+text-align:center;
+
+}
+
+.modal-image{
+
+width:100%;
+
+border-radius:16px;
+
+box-shadow:
+0 0 40px
+rgba(255,215,0,.2);
+
+}
+
+.modal-name{
+
+margin-top:15px;
+
+font-size:26px;
+
+font-weight:900;
+
+}
+
+.close-btn{
+
+display:inline-block;
+
+margin-bottom:15px;
+
+font-size:32px;
+
+cursor:pointer;
+
+}
+
+</style>
+
+<script>
+
+/* =====================
+SEARCH
+===================== */
+
+const searchInput =
+document.getElementById(
+"searchInput"
+);
+
+searchInput.addEventListener(
+"input",
+function(){
+
+    const keyword =
+    this.value.toLowerCase();
+
+    document
+    .querySelectorAll(
+        ".card"
+    )
+    .forEach(card=>{
+
+        const name =
+        card.dataset.name
+        .toLowerCase();
+
+        if(
+            name.includes(
+                keyword
+            )
+        ){
+
+            card.style.display =
+            "block";
+
+        }
+
+        else{
+
+            card.style.display =
+            "none";
+
+        }
+
+    });
+
+}
+);
+
+/* =====================
+CARD ZOOM
+===================== */
+
+const modal =
+document.getElementById(
+"cardModal"
+);
+
+const modalImage =
+document.getElementById(
+"modalImage"
+);
+
+const modalName =
+document.getElementById(
+"modalName"
+);
+
+document
+.querySelectorAll(
+".card-image"
+)
+.forEach(img=>{
+
+    img.addEventListener(
+        "click",
+        ()=>{
+
+            modal.style.display =
+            "flex";
+
+            modalImage.src =
+            img.src;
+
+            modalName.innerText =
+            img
+            .closest(".card")
+            .dataset.name;
+
+        }
+    );
+
+});
+
+document
+.getElementById(
+"closeModal"
+)
+.addEventListener(
+"click",
+()=>{
+
+    modal.style.display =
+    "none";
+
+}
+);
+
+modal.addEventListener(
+"click",
+(e)=>{
+
+    if(
+        e.target === modal
+    ){
+
+        modal.style.display =
+        "none";
+
+    }
+
+}
+);
+
+/* =====================
+DECK BUTTON
+仮実装
+===================== */
+
+document
+.querySelectorAll(
+".deck-btn"
+)
+.forEach(btn=>{
+
+    btn.addEventListener(
+        "click",
+        ()=>{
+
+            alert(
+                "デッキ追加機能は次の段階で実装します"
+            );
+
+        }
+    );
+
+});
+
+</script>
+
+</body>
+</html>
