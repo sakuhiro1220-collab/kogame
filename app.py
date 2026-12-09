@@ -235,6 +235,36 @@ class User(db.Model):
     db.String(20)
 )
 
+    hexeve_rating = db.Column(
+        db.Integer,
+        nullable=False,
+        default=1200
+    )
+
+    hexeve_wins = db.Column(
+        db.Integer,
+        nullable=False,
+        default=0
+    )
+
+    hexeve_losses = db.Column(
+        db.Integer,
+        nullable=False,
+        default=0
+    )
+
+    hexeve_peak_rating = db.Column(
+        db.Integer,
+        nullable=False,
+        default=1200
+    )
+
+    hexeve_champion_count = db.Column(
+        db.Integer,
+        nullable=False,
+        default=0
+    )
+
 class CoupleLink(db.Model):
 
     __tablename__ = "couple_links"
