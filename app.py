@@ -1255,6 +1255,1800 @@ class HexeveDeck(db.Model):
         default=datetime.utcnow,
         onupdate=datetime.utcnow
     )
+
+class HexeveMatch(db.Model):
+
+    __tablename__ = "hexeve_matches"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    player1_id = db.Column(
+        db.String(100),
+        db.ForeignKey("users.id"),
+        nullable=False
+    )
+
+    player2_id = db.Column(
+        db.String(100),
+        db.ForeignKey("users.id"),
+        nullable=False
+    )
+
+    turn = db.Column(
+        db.Integer,
+        nullable=False,
+        default=1
+    )
+
+    current_player = db.Column(
+        db.String(100)
+    )
+
+    board_state = db.Column(
+        db.JSON,
+        default=dict
+    )
+
+    unit_state = db.Column(
+        db.JSON,
+        default=list
+    )
+
+    player1_hand = db.Column(
+        db.JSON,
+        default=list
+    )
+
+    player2_hand = db.Column(
+        db.JSON,
+        default=list
+    )
+
+    player1_deck = db.Column(
+        db.JSON,
+        default=list
+    )
+
+    player2_deck = db.Column(
+        db.JSON,
+        default=list
+    )
+
+    player1_energy = db.Column(
+        db.Integer,
+        default=7
+    )
+
+    player2_energy = db.Column(
+        db.Integer,
+        default=7
+    )
+
+    flag_owner = db.Column(
+        db.String(100)
+    )
+
+    flag_turns = db.Column(
+        db.Integer,
+        default=0
+    )
+
+    winner_id = db.Column(
+        db.String(100)
+    )
+
+    status = db.Column(
+        db.String(50),
+        default="waiting"
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    match_code = db.Column(
+    db.String(50),
+    unique=True
+)
+
+# ======================
+# HEXEVE CARD DATA
+# ======================
+
+HEXEVE_CARDS = {
+
+    "archer": {
+
+        "name": "アーチャー",
+
+        "image": "archer.png",
+
+        "cost": 1,
+
+        "hp": 70,
+
+        "attack": 25,
+
+        "move": 1,
+
+        "range": 5,
+
+        "attack_type": "straight",
+        "summon_sickness": True,
+        "description":
+        "直線5マス以内を攻撃可能。障害物越し不可。"
+    },
+
+    "swordsman": {
+        "name": "ソードマン",
+        "cost": 1,
+        "hp": 100,
+        "attack": 35,
+        "move": 1,
+        "range": 1,
+        "summon_sickness": True,
+        "description": "標準的な前衛ユニット"
+    },
+
+
+
+    "knight": {
+        "name": "ナイト",
+        "cost": 2,
+        "hp": 140,
+        "attack": 40,
+        "move": 2,
+        "range": 1,
+        "summon_sickness": True,
+        "description": "移動後も攻撃可能"
+    },
+
+    "assassin": {
+        "name": "アサシン",
+        "cost": 2,
+        "hp": 80,
+        "attack": 55,
+        "move": 2,
+        "range": 1,
+        "summon_sickness": True,
+        "description": "背後攻撃で+20ダメージ"
+    },
+
+    "healer": {
+        "name": "ヒーラー",
+        "cost": 2,
+        "hp": 90,
+        "attack": 10,
+        "move": 1,
+        "range": 2,
+        "heal": 30,
+        "summon_sickness": True,
+        "description": "味方1体を30回復"
+    },
+
+    "golem": {
+        "name": "ゴーレム",
+        "cost": 3,
+        "hp": 220,
+        "attack": 50,
+        "move": 1,
+        "range": 1,
+        "damage_reduction": 20,
+        "summon_sickness": True,
+        "description": "受けるダメージ20%軽減"
+    },
+
+    "frost_lancer": {
+        "name": "フロストランサー",
+        "cost": 3,
+        "hp": 110,
+        "attack": 45,
+        "move": 2,
+        "range": 2,
+        "freeze_turns": 1,
+        "summon_sickness": True,
+        "description": "攻撃対象を1ターン移動不能"
+    },
+
+    "wizard": {
+        "name": "ウィザード",
+        "cost": 3,
+        "hp": 75,
+        "attack": 60,
+        "move": 1,
+        "range": 4,
+        "splash": 20,
+        "summon_sickness": True,
+        "description": "周囲1マスに20ダメージ"
+    },
+
+    "dragon": {
+        "name": "ドラゴン",
+        "cost": 5,
+        "hp": 300,
+        "attack": 80,
+        "move": 2,
+        "range": 2,
+        "flying": True,
+        "summon_sickness": True,
+        "description": "飛行。障害物を無視"
+    },
+
+    "phoenix": {
+        "name": "フェニックス",
+        "cost": 5,
+        "hp": 220,
+        "attack": 70,
+        "move": 2,
+        "range": 2,
+        "revive_hp": 100,
+        "summon_sickness": True,
+        "description": "撃破時に一度だけ復活"
+    },
+
+    "fire": {
+        "name": "ファイア",
+        "cost": 1,
+        "damage": 40,
+        "spell": True,
+        "description": "敵1体に40ダメージ"
+    },
+
+    "windcutter": {
+        "name": "ウィンドカッター",
+        "cost": 1,
+        "damage": 35,
+        "range": 3,
+        "spell": True,
+        "description": "直線3マスに35ダメージ"
+    },
+
+    "fireball": {
+        "name": "ファイアボール",
+        "cost": 2,
+        "damage": 70,
+        "spell": True,
+        "description": "敵1体に70ダメージ"
+    },
+
+    "ice_lance": {
+        "name": "アイスランス",
+        "cost": 2,
+        "damage": 50,
+        "freeze_turns": 1,
+        "spell": True,
+        "description": "50ダメージ＋1ターン凍結"
+    },
+
+    "armor_break": {
+        "name": "アーマーブレイク",
+        "cost": 2,
+        "spell": True,
+        "duration": 2,
+        "description": "防御効果を2ターン無効化"
+    },
+
+    "lightning": {
+        "name": "ライトニング",
+        "cost": 3,
+        "damage": 80,
+        "range": 5,
+        "spell": True,
+        "description": "直線5マスへ80ダメージ"
+    },
+
+    "darkness": {
+        "name": "ダークネス",
+        "cost": 3,
+        "spell": True,
+        "duration": 2,
+        "attack_down": 15,
+        "description": "敵全体ATK-15"
+    },
+
+    "meteor": {
+        "name": "メテオ",
+        "cost": 5,
+        "damage": 120,
+        "area": 3,
+        "spell": True,
+        "description": "3×3範囲へ120ダメージ"
+    }
+
+}
+
+HEXEVE_CONFIG = {
+
+    # マップ
+    "board_width": 7,
+    "board_height": 7,
+
+    # 初期領地
+    "starting_rows": 2,
+
+    # 旗
+    "flag_x": 3,
+    "flag_y": 3,
+
+    # 占領条件
+    "flag_capture_turns": 2,
+
+    # デッキ
+    "deck_size": 10,
+
+    # 初期手札
+    "starting_hand": 5,
+
+    # ドロー
+    "draw_per_turn": 1,
+
+    # コスト
+    "start_energy": 7,
+    "energy_recovery": 1,
+    "max_energy": 10,
+
+    # ターン制限
+    "max_turns": 15,
+
+    # 召喚酔い
+    "summon_sickness": True
+}
+
+HEXEVE_UNIT_TEMPLATE = {
+
+    "owner": None,
+
+    "card_id": None,
+
+    "hp": 0,
+
+    "x": 0,
+    "y": 0,
+
+    "can_move": False,
+
+    "can_attack": False,
+
+    "summoned_turn": 0
+}
+
+HEX_DIRECTIONS = [
+
+    (1, 0),
+    (-1, 0),
+
+    (0, 1),
+    (0, -1),
+
+    (1, -1),
+    (-1, 1)
+
+]
+
+def create_empty_board(
+    player1_id,
+    player2_id
+):
+
+    board = []
+
+    for y in range(7):
+
+        row = []
+
+        for x in range(7):
+
+            territory = "neutral"
+
+            if y <= 1:
+
+                territory = player1_id
+
+            elif y >= 5:
+
+                territory = player2_id
+
+            row.append({
+
+                "x": x,
+
+                "y": y,
+
+                "territory":
+                territory,
+
+                "unit": None,
+
+                "flag":
+                (
+                    x == 3
+                    and
+                    y == 3
+                )
+
+            })
+
+        board.append(
+            row
+        )
+
+    return board
+
+
+def build_starting_deck(card_ids):
+
+    deck = card_ids[:]
+
+    random.shuffle(deck)
+
+    return deck
+
+def draw_starting_hand(deck):
+
+    hand = []
+
+    for _ in range(5):
+
+        if deck:
+
+            hand.append(
+                deck.pop(0)
+            )
+
+    return hand
+
+
+
+
+
+def update_flag_control(
+    match_data
+):
+
+    center_x = 3
+    center_y = 3
+
+    for unit in match_data["units"]:
+
+        if (
+            unit["x"] ==
+            center_x and
+
+            unit["y"] ==
+            center_y
+        ):
+
+            if (
+                match_data[
+                    "flag_owner"
+                ]
+                ==
+                unit["owner"]
+            ):
+
+                match_data[
+                    "flag_turns"
+                ] += 1
+
+            else:
+
+                match_data[
+                    "flag_owner"
+                ] = unit["owner"]
+
+                match_data[
+                    "flag_turns"
+                ] = 1
+
+import random
+
+
+def create_hexeve_match(
+
+    
+    player1_id,
+    player2_id,
+    player1_deck,
+    player2_deck
+):
+
+    deck1 = player1_deck.copy()
+    deck2 = player2_deck.copy()
+
+    random.shuffle(deck1)
+    random.shuffle(deck2)
+
+    hand1 = []
+    hand2 = []
+
+    for _ in range(5):
+
+        if deck1:
+            hand1.append(
+                deck1.pop(0)
+            )
+
+        if deck2:
+            hand2.append(
+                deck2.pop(0)
+            )
+
+    board = create_empty_board(player1_id, player2_id)
+
+    match = HexeveMatch(
+
+        match_code=generate_match_code(),
+
+        player1_id=player1_id,
+
+        player2_id=player2_id,
+
+        current_player=player1_id,
+
+        turn=1,
+
+        board_state=board,
+
+        unit_state=[],
+
+        player1_hand=hand1,
+
+        player2_hand=hand2,
+
+        player1_deck=deck1,
+
+        player2_deck=deck2,
+
+        player1_energy=7,
+
+        player2_energy=7,
+
+        status="active"
+    )
+
+    db.session.add(match)
+
+    db.session.commit()
+
+    return match
+
+def count_territory(
+    board,
+    territory
+):
+
+    total = 0
+
+    for row in board:
+
+        for tile in row:
+
+            if (
+                tile["territory"]
+                ==
+                territory
+            ):
+
+                total += 1
+
+    return total  
+
+def check_flag_victory(
+    match
+):
+
+    if (
+        match.flag_turns >=
+        HEXEVE_CONFIG[
+            "flag_capture_turns"
+        ]
+    ):
+
+        return match.flag_owner
+
+    return None
+
+def check_turn_limit(
+    match
+):
+
+    if (
+        match.turn <
+        HEXEVE_CONFIG[
+            "max_turns"
+        ]
+    ):
+        return None
+
+    board = match.board_state
+
+    p1 = count_territory(
+        board,
+        "player1"
+    )
+
+    p2 = count_territory(
+        board,
+        "player2"
+    )
+
+    if p1 > p2:
+        return match.player1_id
+
+    if p2 > p1:
+        return match.player2_id
+
+    return match.flag_owner
+
+def check_elimination(
+    units,
+    player_id
+):
+
+    alive = False
+
+    for unit in units:
+
+        if (
+            unit["owner"]
+            ==
+            player_id
+        ):
+
+            alive = True
+            break
+
+    return not alive
+
+def get_hex_neighbors(x, y):
+
+    directions = [
+
+        (1, 0),
+        (-1, 0),
+
+        (0, 1),
+        (0, -1),
+
+        (1, -1),
+        (-1, 1)
+
+    ]
+
+    neighbors = []
+
+    for dx, dy in directions:
+
+        nx = x + dx
+        ny = y + dy
+
+        if (
+            0 <= nx < 7 and
+            0 <= ny < 7
+        ):
+
+            neighbors.append(
+                (nx, ny)
+            )
+
+    return neighbors
+
+def get_tile(
+    board,
+    x,
+    y
+):
+
+    return board[y][x]
+
+def can_summon_unit(
+    board,
+    owner,
+    x,
+    y
+):
+
+    tile = get_tile(
+        board,
+        x,
+        y
+    )
+
+    # 既に埋まっている
+    if tile["unit"]:
+
+        return False
+
+    neighbors = get_hex_neighbors(
+        x,
+        y
+    )
+
+    for nx, ny in neighbors:
+
+        neighbor_tile = get_tile(
+            board,
+            nx,
+            ny
+        )
+
+        if (
+            neighbor_tile[
+                "territory"
+            ]
+            ==
+            owner
+        ):
+
+            return True
+
+    return False
+
+def capture_tile(
+    board,
+    owner,
+    x,
+    y
+):
+
+    board[y][x][
+        "territory"
+    ] = owner
+
+
+
+def deal_damage(
+    attacker,
+    defender
+):
+
+    damage = HEXEVE_CARDS[
+        attacker["card_id"]
+    ]["attack"]
+
+    # ゴーレム軽減
+    defender_card = (
+        HEXEVE_CARDS[
+            defender["card_id"]
+        ]
+    )
+
+    if (
+        "damage_reduction"
+        in defender_card
+    ):
+
+        reduction = (
+            defender_card[
+                "damage_reduction"
+            ]
+        )
+
+        damage = int(
+            damage *
+            (
+                100 - reduction
+            ) / 100
+        )
+
+    defender["hp"] -= damage
+
+    return damage
+
+def battle(
+    attacker,
+    defender
+):
+
+    result = {
+
+        "attacker_damage": 0,
+
+        "defender_damage": 0,
+
+        "attacker_dead": False,
+
+        "defender_dead": False
+
+    }
+
+    result[
+        "attacker_damage"
+    ] = deal_damage(
+        attacker,
+        defender
+    )
+
+    if defender["hp"] <= 0:
+
+        result[
+            "defender_dead"
+        ] = True
+
+        return result
+
+    result[
+        "defender_damage"
+    ] = deal_damage(
+        defender,
+        attacker
+    )
+
+    if attacker["hp"] <= 0:
+
+        result[
+            "attacker_dead"
+        ] = True
+
+    return result
+
+def find_adjacent_enemies(
+    unit,
+    units
+):
+
+    enemies = []
+
+    neighbors = get_hex_neighbors(
+
+        unit["x"],
+
+        unit["y"]
+    )
+
+    for other in units:
+
+        if (
+            other["owner"]
+            ==
+            unit["owner"]
+        ):
+            continue
+
+        if (
+            other["x"],
+            other["y"]
+        ) in neighbors:
+
+            enemies.append(
+                other
+            )
+
+    return enemies
+
+def resolve_auto_battles(
+    units
+):
+
+    for unit in units:
+
+        enemies = (
+            find_adjacent_enemies(
+                unit,
+                units
+            )
+        )
+
+        for enemy in enemies:
+
+            battle(
+                unit,
+                enemy
+            )
+
+def hex_distance(
+    x1,
+    y1,
+    x2,
+    y2
+):
+
+    return max(
+
+        abs(x1 - x2),
+
+        abs(y1 - y2),
+
+        abs(
+            (x1 + y1)
+            -
+            (x2 + y2)
+        )
+
+    )
+
+def can_move_to(
+    unit,
+    board,
+    x,
+    y
+):
+
+    if not unit[
+        "can_move"
+    ]:
+        return False
+
+    card = HEXEVE_CARDS[
+        unit["card_id"]
+    ]
+
+    move_range = card[
+        "move"
+    ]
+
+    distance = hex_distance(
+
+        unit["x"],
+        unit["y"],
+
+        x,
+        y
+    )
+
+    if distance > move_range:
+
+        return False
+
+    tile = board[y][x]
+
+    if tile["unit"]:
+
+        return False
+
+    return True
+
+def move_unit(
+    unit,
+    board,
+    x,
+    y
+):
+
+    if not can_move_to(
+        unit,
+        board,
+        x,
+        y
+    ):
+        return False
+
+    old_x = unit["x"]
+    old_y = unit["y"]
+
+    board[
+        old_y
+    ][
+        old_x
+    ][
+        "unit"
+    ] = None
+
+    unit["x"] = x
+    unit["y"] = y
+
+    board[
+        y
+    ][
+        x
+    ][
+        "unit"
+    ] = unit
+
+    capture_tile(
+
+        board,
+
+        unit["owner"],
+
+        x,
+        y
+    )
+
+    unit[
+        "can_move"
+    ] = False
+
+    return True
+
+def end_turn(
+    match
+):
+
+    winner = (
+        process_end_of_turn(
+            match
+        )
+    )
+
+    if winner:
+
+        return winner
+
+    if (
+        match.current_player
+        ==
+        match.player1_id
+    ):
+
+        match.current_player = (
+            match.player2_id
+        )
+
+    else:
+
+        match.current_player = (
+            match.player1_id
+        )
+
+        match.turn += 1
+
+    start_turn(
+        match
+    )
+
+    finish_match(
+        match
+    )
+
+    return None
+
+def is_straight_line(
+    x1,
+    y1,
+    x2,
+    y2
+):
+
+    dx = x2 - x1
+    dy = y2 - y1
+
+    return (
+
+        dx == 0 or
+
+        dy == 0 or
+
+        dx + dy == 0
+
+    )
+
+def can_archer_attack(
+    attacker,
+    target,
+    board
+):
+
+    if not is_straight_line(
+
+        attacker["x"],
+        attacker["y"],
+
+        target["x"],
+        target["y"]
+
+    ):
+
+        return False
+
+    distance = hex_distance(
+
+        attacker["x"],
+        attacker["y"],
+
+        target["x"],
+        target["y"]
+
+    )
+
+    if distance > 5:
+
+        return False
+
+    return True
+
+def ranged_attack(
+    attacker,
+    target
+):
+
+    damage = HEXEVE_CARDS[
+        attacker["card_id"]
+    ]["attack"]
+
+    target["hp"] -= damage
+
+    return damage
+
+def remove_dead_units(
+    units,
+    board
+):
+
+    dead_units = []
+
+    for unit in units:
+
+        if unit["hp"] <= 0:
+
+            if handle_phoenix(unit):
+                continue
+
+            dead_units.append(
+                unit
+            )
+
+    for unit in dead_units:
+
+        board[
+            unit["y"]
+        ][
+            unit["x"]
+        ][
+            "unit"
+        ] = None
+
+        units.remove(
+            unit
+        )
+
+def handle_phoenix(
+    unit
+):
+
+    if unit["card_id"] != "phoenix":
+
+        return False
+
+    if unit.get(
+        "revived",
+        False
+    ):
+        return False
+
+    unit["hp"] = 100
+
+    unit["revived"] = True
+
+    return True
+
+def update_frozen_units(
+    units
+):
+
+    for unit in units:
+
+        if unit.get(
+            "freeze_turns",
+            0
+        ) > 0:
+
+            unit[
+                "freeze_turns"
+            ] -= 1
+
+            unit[
+                "can_move"
+            ] = False
+
+        else:
+
+            unit[
+                "can_move"
+            ] = True
+
+
+
+    
+
+def create_unit(
+    card_id,
+    owner,
+    x,
+    y,
+    current_turn
+):
+
+    card = HEXEVE_CARDS[
+        card_id
+    ]
+
+    return {
+
+        "owner": owner,
+
+        "card_id": card_id,
+
+        "hp": card["hp"],
+
+        "x": x,
+        "y": y,
+
+        "can_move": False,
+
+        "can_attack": False,
+
+        "summoned_turn":
+        current_turn,
+
+        "freeze_turns": 0,
+
+        "revived": False
+    }
+
+def summon_unit(
+    match,
+    owner,
+    card_id,
+    x,
+    y
+):
+
+    board = match.board_state
+
+    units = match.unit_state
+
+    if not can_summon_unit(
+        board,
+        owner,
+        x,
+        y
+    ):
+        return False
+
+    card = HEXEVE_CARDS[
+        card_id
+    ]
+
+    if owner == match.player1_id:
+        if match.player1_energy < card["cost"]:
+            return False
+
+        match.player1_energy -= card["cost"]
+        remove_card_from_hand(
+            match.player1_hand,
+            card_id
+        )
+    else:
+        if match.player2_energy < card["cost"]:
+            return False
+
+        match.player2_energy -= card["cost"]
+        remove_card_from_hand(
+            match.player2_hand,
+            card_id
+        )
+        
+
+    
+
+    unit = create_unit(
+
+        card_id,
+
+        owner,
+
+        x,
+        y,
+
+        match.turn
+
+    )
+
+    units.append(unit)
+
+    board[y][x][
+        "unit"
+    ] = unit
+
+    capture_tile(
+        board,
+        owner,
+        x,
+        y
+    )
+
+    match.board_state = board
+    match.unit_state = units
+
+    return True
+
+def remove_card_from_hand(
+    hand,
+    card_id
+):
+
+    if card_id in hand:
+
+        hand.remove(card_id)
+
+        return True
+
+    return False
+
+def draw_card(
+    hand,
+    deck
+):
+
+    if len(deck) == 0:
+
+        return
+
+    hand.append(
+        deck.pop(0)
+    )
+
+def refresh_units(
+    units,
+    current_turn
+):
+
+    for unit in units:
+
+        if (
+            unit["summoned_turn"]
+            <
+            current_turn
+        ):
+
+            unit["can_move"] = True
+
+            unit["can_attack"] = True
+
+
+
+def start_turn(
+    match
+):
+
+    if (
+        match.current_player
+        ==
+        match.player1_id
+    ):
+
+        draw_card(
+            match.player1_hand,
+            match.player1_deck
+        )
+
+        match.player1_energy = min(
+
+            match.player1_energy + 1,
+
+            HEXEVE_CONFIG[
+                "max_energy"
+            ]
+
+        )
+
+    else:
+
+        draw_card(
+            match.player2_hand,
+            match.player2_deck
+        )
+
+        match.player2_energy = min(
+
+            match.player2_energy + 1,
+
+            HEXEVE_CONFIG[
+                "max_energy"
+            ]
+
+        )
+
+    refresh_units(
+
+        match.unit_state,
+
+        match.turn
+
+    )
+
+    update_frozen_units(
+
+        match.unit_state
+
+    )
+
+def damage_unit(
+    target,
+    damage
+):
+
+    target["hp"] -= damage
+
+    if target["hp"] < 0:
+
+        target["hp"] = 0
+
+def cast_fire(
+    caster,
+    target
+):
+
+    damage_unit(
+        target,
+        40
+    )
+
+def cast_fireball(
+    caster,
+    target
+):
+
+    damage_unit(
+        target,
+        70
+    )
+
+def cast_ice_lance(
+    caster,
+    target
+):
+
+    damage_unit(
+        target,
+        50
+    )
+
+    target[
+        "freeze_turns"
+    ] = 1
+
+def cast_armor_break(
+    target
+):
+
+    target[
+        "armor_break_turns"
+    ] = 2
+
+def cast_darkness(
+    units,
+    enemy_owner
+):
+
+    for unit in units:
+
+        if (
+            unit["owner"]
+            ==
+            enemy_owner
+        ):
+
+            unit[
+                "attack_down_turns"
+            ] = 2
+
+def cast_windcutter(
+    target
+):
+
+    damage_unit(
+        target,
+        35
+    )
+
+def cast_lightning(
+    target
+):
+
+    damage_unit(
+        target,
+        80
+    )
+
+def cast_meteor(
+    center_x,
+    center_y,
+    units
+):
+
+    for unit in units:
+
+        if (
+
+            abs(
+                unit["x"]
+                -
+                center_x
+            )
+            <= 1
+
+            and
+
+            abs(
+                unit["y"]
+                -
+                center_y
+            )
+            <= 1
+
+        ):
+
+            damage_unit(
+                unit,
+                120
+            )
+
+def count_player_units(
+    units,
+    owner
+):
+
+    count = 0
+
+    for unit in units:
+
+        if (
+            unit["owner"]
+            ==
+            owner
+        ):
+
+            count += 1
+
+    return count
+
+def count_territory(
+    board,
+    territory_owner
+):
+
+    total = 0
+
+    for row in board:
+
+        for tile in row:
+
+            if (
+                tile[
+                    "territory"
+                ]
+                ==
+                territory_owner
+            ):
+
+                total += 1
+
+    return total
+
+
+
+def check_winner(
+    match
+):
+
+    units = match.unit_state
+
+    board = match.board_state
+
+    p1_units = count_player_units(
+
+        units,
+
+        match.player1_id
+
+    )
+
+    p2_units = count_player_units(
+
+        units,
+
+        match.player2_id
+
+    )
+
+    # 全滅
+
+    if p1_units == 0:
+
+        return match.player2_id
+
+    if p2_units == 0:
+
+        return match.player1_id
+
+    # ターン終了
+
+    if (
+
+        match.turn
+        >=
+        HEXEVE_CONFIG[
+            "max_turns"
+        ]
+
+    ):
+
+        p1_territory = count_territory(
+
+            board,
+
+            match.player1_id
+
+        )
+
+        p2_territory = count_territory(
+
+            board,
+
+            match.player2_id
+
+        )
+
+        if p1_territory > p2_territory:
+
+            return match.player1_id
+
+        if p2_territory > p1_territory:
+
+            return match.player2_id
+
+        return match.flag_owner
+
+    return None
+
+def finish_match(
+    match
+):
+
+    winner = check_winner(
+        match
+    )
+
+    if not winner:
+
+        return False
+
+    match.winner_id = winner
+
+    match.status = "finished"
+
+    emit_match_finished(
+    match
+)
+
+
+    db.session.commit()
+
+    emit_match_update(
+    match
+)
+
+    return True
+
+def save_match(
+    match
+):
+
+    db.session.add(
+        match
+    )
+
+    db.session.commit()
+
+HEXEVE_THEME = {
+
+    "player_color":
+    "#4A6FA5",
+
+    "enemy_color":
+    "#A54848",
+
+    "neutral_color":
+    "#C9B27C",
+
+    "flag_color":
+    "#D8B44A",
+
+    "background":
+    "ancient_kingdom"
+}
+
+def update_flag_control(
+    match
+):
+
+    units = match.unit_state
+
+    flag_unit = None
+
+    for unit in units:
+
+        if (
+            unit["x"] == 3 and
+            unit["y"] == 3
+        ):
+
+            flag_unit = unit
+            break
+
+    if not flag_unit:
+
+        match.flag_owner = None
+
+        match.flag_turns = 0
+
+        return
+
+    owner = flag_unit["owner"]
+
+    if match.flag_owner == owner:
+
+        match.flag_turns += 1
+
+    else:
+
+        match.flag_owner = owner
+
+        match.flag_turns = 1
+
+def has_flag_control(
+    match
+):
+
+    return (
+
+        match.flag_owner is not None
+
+        and
+
+        match.flag_turns >= 2
+
+    )
+
+@app.route(
+    "/hexeve_play/<int:match_id>"
+)
+def hexeve_play(
+    match_id
+):
+
+    user_id = session.get(
+        "user_id"
+    )
+
+    if not user_id:
+
+        return redirect(
+            url_for("top")
+        )
+
+    match = (
+        HexeveMatch.query
+        .get_or_404(
+            match_id
+        )
+    )
+
+    state = get_match_state(
+
+        match,
+
+        user_id
+
+    )
+
+    return render_template(
+
+        "hexeve_play.html",
+
+        match=match,
+
+        state=state
+
+    )
+
+
 # =========================
 # Socket.IO
 # =========================
@@ -1266,6 +3060,179 @@ socketio = SocketIO(
     engineio_logger=True
 )
 
+# =========================
+# HEXEVE SOCKETS
+# =========================
+
+@socketio.on(
+    "join_hexeve"
+)
+def join_hexeve(
+    data
+):
+
+    match_id = data.get(
+        "match_id"
+    )
+
+    if not match_id:
+        return
+
+    room = (
+        f"hexeve_{match_id}"
+    )
+
+    join_room(room)
+
+def emit_match_update(
+    match
+):
+
+    room = (
+        f"hexeve_{match.id}"
+    )
+
+    socketio.emit(
+
+        "board_update",
+
+        {
+
+            "match_id":
+            match.id,
+
+            "turn":
+            match.turn,
+
+            "current_player":
+            match.current_player,
+
+            "winner":
+            match.winner_id,
+
+            "status":
+            match.status
+
+        },
+
+        room=room
+
+    )
+
+def emit_match_finished(
+    match
+):
+
+    room = (
+        f"hexeve_{match.id}"
+    )
+
+    socketio.emit(
+
+        "match_finished",
+
+        {
+
+            "winner":
+            match.winner_id
+
+        },
+
+        room=room
+
+    )
+
+
+
+HEXEVE_THEME = {
+
+    "background":
+    "ancient_kingdom",
+
+    "board":
+    "royal_battlefield",
+
+    "player_color":
+    "#4A6FA5",
+
+    "enemy_color":
+    "#9B3D3D",
+
+    "neutral_color":
+    "#BFA76A",
+
+    "flag_color":
+    "#FFD700"
+}
+
+def build_hand_data(
+    hand
+):
+
+    cards = []
+
+    for card_id in hand:
+
+        card = HEXEVE_CARDS[
+            card_id
+        ]
+
+        cards.append({
+
+            "id":
+            card_id,
+
+            "name":
+            card["name"],
+
+            "cost":
+            card["cost"],
+
+            "image":
+            card.get(
+                "image",
+                f"{card_id}.png"
+            )
+
+        })
+
+    return cards
+
+def build_unit_data(
+    units
+):
+
+    data = []
+
+    for unit in units:
+
+        card = HEXEVE_CARDS[
+            unit["card_id"]
+        ]
+
+        data.append({
+
+            "owner":
+            unit["owner"],
+
+            "card_id":
+            unit["card_id"],
+
+            "name":
+            card["name"],
+
+            "hp":
+            unit["hp"],
+
+            "x":
+            unit["x"],
+
+            "y":
+            unit["y"]
+
+        })
+
+    return data
 
 # -------------------------
 # Stripe設定
@@ -1403,6 +3370,533 @@ def check_bind(field):
         return last.get("suit")
 
     return None
+
+def get_player_state(
+    match,
+    player_id
+):
+
+    if player_id == match.player1_id:
+
+        return {
+
+            "hand":
+            match.player1_hand,
+
+            "energy":
+            match.player1_energy,
+
+            "deck_count":
+            len(
+                match.player1_deck
+            )
+
+        }
+
+    return {
+
+        "hand":
+        match.player2_hand,
+
+        "energy":
+        match.player2_energy,
+
+        "deck_count":
+        len(
+            match.player2_deck
+        )
+
+    }
+
+def build_board_state(
+    match
+):
+
+    board_data = []
+
+    for row in match.board_state:
+
+        row_data = []
+
+        for tile in row:
+
+            row_data.append({
+
+                "x":
+                tile["x"],
+
+                "y":
+                tile["y"],
+
+                "territory":
+                tile["territory"],
+
+                "flag":
+                tile["flag"],
+
+                "has_unit":
+                tile["unit"]
+                is not None
+
+            })
+
+        board_data.append(
+            row_data
+        )
+
+    return board_data
+
+def get_match_state(
+    match,
+    player_id
+):
+
+    player = get_player_state(
+        match,
+        player_id
+    )
+
+    return {
+
+    "match_id":
+    match.id,
+
+    "turn":
+    match.turn,
+
+    "current_player":
+    match.current_player,
+
+    "board":
+    build_board_state(
+        match
+    ),
+
+    "units":
+    build_unit_data(
+        match.unit_state
+    ),
+
+    "hand":
+    build_hand_data(
+        player["hand"]
+    ),
+
+    "energy":
+    player["energy"],
+
+    "deck_count":
+    player["deck_count"],
+
+    "territory":
+    get_territory_count(
+        match
+    ),
+
+    "flag_owner":
+    match.flag_owner,
+
+    "winner":
+    match.winner_id,
+
+    "status":
+    match.status
+
+}
+
+@app.route(
+    "/api/hexeve_match/<int:match_id>"
+)
+def get_hexeve_match(
+    match_id
+):
+
+    match = (
+        HexeveMatch.query.get_or_404(
+            match_id
+        )
+    )
+
+    player_id = session.get(
+        "user_id"
+    )
+
+    return jsonify(
+
+        get_match_state(
+            match,
+            player_id
+        )
+
+    )
+
+def process_end_of_turn(
+    match
+):
+
+    units = match.unit_state
+
+    board = match.board_state
+
+    resolve_auto_battles(
+        units
+    )
+
+    remove_dead_units(
+        units,
+        board
+    )
+
+    update_flag_control(
+        match
+    )
+
+    winner = check_winner(
+        match
+    )
+
+    if winner:
+
+        match.winner_id = winner
+
+        match.status = (
+            "finished"
+        )
+
+        return winner
+
+    return None
+
+import uuid
+
+@app.route(
+    "/api/hexeve/summon",
+    methods=["POST"]
+)
+def api_hexeve_summon():
+
+    data = request.json
+
+    match_id = data.get(
+        "match_id"
+    )
+
+    card_id = data.get(
+        "card_id"
+    )
+
+    x = data.get("x")
+    y = data.get("y")
+
+    match = (
+        HexeveMatch.query
+        .get_or_404(match_id)
+    )
+
+    owner = session.get(
+        "user_id"
+    )
+
+    success = summon_unit(
+
+        match,
+
+        owner,
+
+        card_id,
+
+        x,
+
+        y
+
+    )
+
+    if success:
+
+        db.session.commit()
+
+        emit_match_update(
+            match
+        )
+
+    return jsonify({
+
+        "success":
+        success
+
+    })
+
+@app.route(
+    "/api/hexeve/move",
+    methods=["POST"]
+)
+def api_hexeve_move():
+
+    data = request.json
+
+    match_id = data.get(
+        "match_id"
+    )
+
+    unit_x = data.get(
+        "unit_x"
+    )
+
+    unit_y = data.get(
+        "unit_y"
+    )
+
+    target_x = data.get(
+        "target_x"
+    )
+
+    target_y = data.get(
+        "target_y"
+    )
+
+    match = (
+        HexeveMatch.query
+        .get_or_404(match_id)
+    )
+
+    moved = False
+
+    for unit in match.unit_state:
+
+        if (
+
+            unit["x"] == unit_x
+
+            and
+
+            unit["y"] == unit_y
+
+        ):
+
+            moved = move_unit(
+
+                unit,
+
+                match.board_state,
+
+                target_x,
+
+                target_y
+
+            )
+
+            break
+
+    if moved:
+
+        db.session.commit()
+
+        emit_match_update(
+            match
+        )
+
+    return jsonify({
+
+        "success":
+        moved
+
+    })
+
+@app.route(
+    "/api/hexeve/end_turn",
+    methods=["POST"]
+)
+def api_hexeve_end_turn():
+
+    data = request.json
+
+    match = (
+        HexeveMatch.query
+        .get_or_404(
+            data["match_id"]
+        )
+    )
+
+    winner = end_turn(
+        match
+    )
+
+    db.session.commit()
+
+    emit_match_update(
+        match
+    )
+
+    return jsonify({
+
+        "success": True,
+
+        "winner": winner
+
+    })
+
+
+def generate_match_code():
+
+    return str(
+        uuid.uuid4()
+    )[:8]
+
+HEXEVE_BOARD = {
+
+    "terrain": {
+
+        "player":
+        "royal_blue",
+
+        "enemy":
+        "crimson_red",
+
+        "neutral":
+        "ancient_stone"
+
+    },
+
+    "flag": {
+
+        "x": 3,
+
+        "y": 3,
+
+        "theme":
+        "golden_banner"
+
+    }
+
+}
+
+def get_move_tiles(
+    unit,
+    board
+):
+
+    possible_tiles = []
+
+    move_range = HEXEVE_CARDS[
+        unit["card_id"]
+    ]["move"]
+
+    for y in range(7):
+
+        for x in range(7):
+
+            tile = board[y][x]
+
+            if tile["unit"]:
+
+                continue
+
+            distance = hex_distance(
+
+                unit["x"],
+                unit["y"],
+
+                x,
+                y
+
+            )
+
+            if distance <= move_range:
+
+                possible_tiles.append({
+
+                    "x": x,
+                    "y": y
+
+                })
+
+    return possible_tiles
+
+def get_attack_targets(
+    attacker,
+    units,
+    board
+):
+
+    targets = []
+
+    card = HEXEVE_CARDS[
+        attacker["card_id"]
+    ]
+
+    attack_range = card.get(
+        "range",
+        1
+    )
+
+    for target in units:
+
+        if (
+            target["owner"]
+            ==
+            attacker["owner"]
+        ):
+            continue
+
+        distance = hex_distance(
+
+            attacker["x"],
+            attacker["y"],
+
+            target["x"],
+            target["y"]
+
+        )
+
+        if distance > attack_range:
+            continue
+
+        if (
+            attacker["card_id"]
+            ==
+            "archer"
+        ):
+
+            if not can_archer_attack(
+                attacker,
+                target,
+                board
+            ):
+                continue
+
+        targets.append(
+            target
+        )
+
+    return targets
+
+def get_territory_count(
+    match
+):
+
+    player1 = count_territory(
+
+        match.board_state,
+
+        match.player1_id
+
+    )
+
+    player2 = count_territory(
+
+        match.board_state,
+
+        match.player2_id
+
+    )
+
+    return {
+
+        "player1": player1,
+
+        "player2": player2
+
+    }
 
 
 # -------------------------
@@ -8456,8 +10950,10 @@ def save_hexeve_deck():
     })
 
 
-@app.route("/hexeve_play")
-def hexeve_play():
+@app.route(
+    "/hexeve_play/<int:match_id>"
+)
+def hexeve_play(match_id):
 
     user_id = session.get(
         "user_id"
@@ -8469,8 +10965,23 @@ def hexeve_play():
             url_for("top")
         )
 
+    match = (
+        HexeveMatch.query
+        .get_or_404(match_id)
+    )
+
+    state = get_match_state(
+        match,
+        user_id
+    )
+
     return render_template(
-        "hexeve_play.html"
+
+        "hexeve_play.html",
+
+        state=state,
+
+        theme=HEXEVE_THEME
     )
 
 
