@@ -10950,39 +10950,6 @@ def save_hexeve_deck():
     })
 
 
-@app.route(
-    "/hexeve_play/<int:match_id>"
-)
-def hexeve_play(match_id):
-
-    user_id = session.get(
-        "user_id"
-    )
-
-    if not user_id:
-
-        return redirect(
-            url_for("top")
-        )
-
-    match = (
-        HexeveMatch.query
-        .get_or_404(match_id)
-    )
-
-    state = get_match_state(
-        match,
-        user_id
-    )
-
-    return render_template(
-
-        "hexeve_play.html",
-
-        state=state,
-
-        theme=HEXEVE_THEME
-    )
 
 
 ENTRY_COST = 50
