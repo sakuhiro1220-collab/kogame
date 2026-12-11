@@ -3142,6 +3142,77 @@ def emit_match_finished(
 
     )
 
+hexeve_queue = []
+
+
+@socketio.on(
+    "join_hexeve_queue"
+)
+def join_hexeve_queue():
+
+    user_id = session.get(
+        "user_id"
+    )
+
+    if not user_id:
+        return
+
+    if user_id in hexeve_queue:
+        return
+
+    hexeve_queue.append(
+        user_id
+    )
+
+    print(
+        "QUEUE:",
+        hexeve_queue
+    )
+
+    if len(
+        hexeve_queue
+    ) >= 2:
+
+        player1 = (
+            hexeve_queue.pop(0)
+        )
+
+        player2 = (
+            hexeve_queue.pop(0)
+        )
+
+        match = (
+            create_hexeve_match(
+
+                player1,
+
+                player2,
+
+                [],
+                []
+
+            )
+        )
+
+        socketio.emit(
+
+            "match_found",
+
+            {
+
+                "match_id":
+                match.id,
+
+                "player1":
+                player1,
+
+                "player2":
+                player2
+
+            }
+
+        )
+
 
 
 HEXEVE_THEME = {

@@ -1062,11 +1062,13 @@ padding-bottom:90px;
     <!-- ================================= -->
 
     <a
-    href="/hexeve_play"
-    class="hero-btn">
+    
+id="startBattleBtn"
+class="hero-btn">
 
-        ⚔️ 戦場へ向かう
+⚔️ マッチング開始
 
+</button>
     </a>
 
     <!-- ================================= -->
@@ -1528,6 +1530,49 @@ if(kingCard){
 
 }
 
+/* =====================================
+HEXEVE MATCHING
+===================================== */
+
+const startBattleBtn =
+document.getElementById(
+    "startBattleBtn"
+);
+
+startBattleBtn.addEventListener(
+
+    "click",
+
+    function(){
+
+        startBattleBtn.innerHTML =
+        "🔍 対戦相手を検索中...";
+
+        startBattleBtn.disabled = true;
+
+        socket.emit(
+            "join_hexeve_queue"
+        );
+
+    }
+
+);
+
+socket.on(
+
+    "match_found",
+
+    function(data){
+
+        window.location.href =
+
+            "/hexeve_play/" +
+
+            data.match_id;
+
+    }
+
+);
 </script>
 
 </body>
