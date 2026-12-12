@@ -785,6 +785,20 @@ return null;
 
 function renderBoard()
 {
+    function renderBoard()
+{
+
+console.log(
+"RENDER BOARD START"
+);
+
+console.log(
+gameState
+);
+
+console.log(
+gameState.board
+);
 
 boardElement.innerHTML = "";
 
@@ -825,6 +839,18 @@ document.createElement(
 
 hex.className =
 "hex";
+
+if(
+!gameState.board
+){
+
+console.log(
+"BOARD MISSING"
+);
+
+return;
+
+}
 
 const tile =
 
