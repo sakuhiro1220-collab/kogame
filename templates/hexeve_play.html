@@ -7,47 +7,311 @@
 
 <meta
 name="viewport"
-content="width=device-width,initial-scale=1.0">
+content="width=device-width, initial-scale=1.0">
 
-<title>
-
-HEXEVE
-
-</title>
+<title>HEXEVE</title>
 
 <style>
 
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
 body{
+
+    background:
+    linear-gradient(
+        180deg,
+        #08111f,
+        #102443,
+        #1f3556
+    );
+
+    color:white;
+
+    font-family:
+    "Segoe UI",
+    sans-serif;
+
+    min-height:100vh;
+
+}
+
+#game-wrapper{
+
+    min-height:100vh;
+
+    display:flex;
+
+    flex-direction:column;
+
+}
+
+#top-bar{
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:20px;
+
+    padding:20px;
+
+}
+
+.stat-card{
+
+    width:140px;
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        0.08
+    );
+
+    border-radius:14px;
+
+    padding:15px;
+
+    text-align:center;
+
+    font-weight:bold;
+
+}
+
+.stat-value{
+
+    margin-top:8px;
+
+    font-size:24px;
+
+}
+
+#battlefield{
+
+    flex:1;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    padding:20px;
+
+}
+
+#hex-board{
+
+    display:flex;
+
+    flex-direction:column;
+
+}
+
+.hex-row{
+
+    display:flex;
+
+    height:64px;
+
+}
+
+.hex-row:nth-child(even){
+
+    margin-left:42px;
+
+}
+
+.hex{
+
+    width:84px;
+
+    height:96px;
+
+    background:#c7a86d;
+
+    clip-path:
+    polygon(
+        50% 0%,
+        100% 25%,
+        100% 75%,
+        50% 100%,
+        0% 75%,
+        0% 25%
+    );
+
+    margin-left:-1px;
+
+    margin-right:-1px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:30px;
+
+    transition:.2s;
+}
+
+.hex:hover{
+
+    filter:brightness(
+        1.15
+    );
+
+    cursor:pointer;
+
+}
+
+.castle{
+
+    background:gold;
+
+    box-shadow:
+    0 0 25px gold;
+
+}
+
+#hand-area{
+
+    height:180px;
+
+    border-top:
+    1px solid rgba(
+        255,
+        255,
+        255,
+        0.15
+    );
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:22px;
+
+}
+
+#bottom-bar{
+
+    padding:25px;
+
+    text-align:center;
+
+}
+
+#end-turn-btn{
+
+    border:none;
+
+    border-radius:12px;
+
+    padding:
+    16px 45px;
+
+    font-size:18px;
+
+    font-weight:bold;
+
+    cursor:pointer;
+
+    background:
+    linear-gradient(
+        135deg,
+        #ffd700,
+        #ff9300
+    );
+
+}
+
+@media(max-width:768px){
+
+    .hex{
+
+        width:54px;
+
+        height:60px;
+
+    }
+
+    .hex-row{
+
+        height:40px;
+
+    }
+
+    .hex-row:nth-child(even){
+
+        margin-left:27px;
+
+    }
+
+    .stat-card{
+
+        width:100px;
+
+    }
+
+}
+
+.player-territory{
 
 background:
 
-#102443;
-
-color:white;
-
-font-family:sans-serif;
-
-margin:0;
-
-padding:0;
+linear-gradient(
+135deg,
+#4a6fa5,
+#6687c7
+);
 
 }
 
-.topbar{
+.enemy-territory{
 
-display:flex;
+background:
 
-justify-content:center;
-
-gap:20px;
-
-padding:20px;
+linear-gradient(
+135deg,
+#a54848,
+#cf5f5f
+);
 
 }
 
-.info{
+.neutral-territory{
 
-padding:10px 20px;
+background:
+
+linear-gradient(
+135deg,
+#b99c63,
+#d4b680
+);
+
+}
+
+.player-panel{
+
+position:absolute;
+
+left:30px;
+
+top:120px;
+
+width:220px;
+
+padding:15px;
+
+border-radius:15px;
 
 background:
 
@@ -55,62 +319,62 @@ rgba(
 255,
 255,
 255,
-0.1
+0.08
 );
 
-border-radius:10px;
+}
+
+.enemy-panel{
+
+position:absolute;
+
+right:30px;
+
+top:120px;
+
+width:220px;
+
+padding:15px;
+
+border-radius:15px;
+
+background:
+
+rgba(
+255,
+255,
+255,
+0.08
+);
 
 }
 
-h1{
+.player-panel h3,
+.enemy-panel h3{
 
-text-align:center;
-
-}
-
-#board{
-
-display:flex;
-
-flex-direction:column;
-
-align-items:center;
-
-margin-top:30px;
+margin-bottom:10px;
 
 }
 
-.row{
+.panel-stat{
 
-display:flex;
+margin-top:8px;
 
-}
-
-.row:nth-child(even){
-
-margin-left:45px;
+font-size:14px;
 
 }
 
-.hex{
+#hand-zone{
 
-width:80px;
+height:220px;
 
-height:92px;
+border-top:
 
-margin:2px;
-
-background:#c7a86d;
-
-clip-path:
-
-polygon(
-50% 0%,
-100% 25%,
-100% 75%,
-50% 100%,
-0% 75%,
-0% 25%
+1px solid rgba(
+255,
+255,
+255,
+0.15
 );
 
 display:flex;
@@ -119,22 +383,159 @@ justify-content:center;
 
 align-items:center;
 
-font-size:22px;
+gap:12px;
+
+padding:15px;
+
+overflow-x:auto;
 
 }
 
-.flag{
+.card{
 
-background:gold;
+width:130px;
+
+height:180px;
+
+background:
+
+rgba(
+255,
+255,
+255,
+0.08
+);
+
+border-radius:12px;
+
+overflow:hidden;
+
+cursor:pointer;
+
+transition:.2s;
+
+border:
+
+2px solid transparent;
+
+flex-shrink:0;
 
 }
 
-#debug{
+.card:hover{
 
-margin-top:25px;
+transform:
+
+translateY(-5px);
+
+}
+
+.card.selected{
+
+border:
+
+2px solid gold;
+
+box-shadow:
+
+0 0 15px gold;
+
+}
+
+.card-image{
+
+width:100%;
+
+height:120px;
+
+object-fit:cover;
+
+}
+
+.card-body{
+
+padding:8px;
 
 text-align:center;
 
+font-size:14px;
+
+}
+
+.card-cost{
+
+color:#ffd700;
+
+font-weight:bold;
+
+margin-top:4px;
+
+}
+
+.hex.selected{
+
+outline:
+
+4px solid gold;
+
+z-index:5;
+
+}
+
+.hex.summonable{
+
+box-shadow:
+
+0 0 15px #00ff88;
+
+}
+
+.hex.attackable{
+
+box-shadow:
+
+0 0 15px #ff4444;
+
+}
+
+.hex.moveable{
+
+box-shadow:
+
+0 0 15px #4488ff;
+
+}
+
+.unit-marker{
+
+font-size:26px;
+
+font-weight:bold;
+
+.hex.selectable{
+
+box-shadow:
+
+0 0 20px #00ff88;
+
+}
+
+.hex.selected{
+
+outline:
+4px solid gold;
+
+z-index:10;
+
+}
+
+.card.disabled{
+
+opacity:0.5;
+
+pointer-events:none;
+
+}
 }
 
 </style>
@@ -143,61 +544,125 @@ text-align:center;
 
 <body>
 
-<div class="topbar">
+<div id="game-wrapper">
 
-<div class="info">
+    <header id="top-bar">
 
-TURN
+        <div class="stat-card">
 
-<br>
+            TURN
 
-{{ state.turn }}
+            <div class="stat-value">
 
-</div>
+                {{ state.turn }}
 
-<div class="info">
+            </div>
 
-ENERGY
+        </div>
 
-<br>
+        <div class="stat-card">
 
-{{ state.energy }}
+            ENERGY
 
-</div>
+            <div class="stat-value">
 
-<div class="info">
+                {{ state.energy }}
 
-HAND
+            </div>
 
-<br>
+        </div>
 
-{{ state.hand|length }}
+        <div class="stat-card">
 
-</div>
+            DECK
 
-</div>
+            <div class="stat-value">
 
-<h1>
+                {{ state.deck_count }}
 
-HEXEVE
+            </div>
 
-</h1>
+        </div>
 
-<div id="board"></div>
+    </header>
 
-<div id="debug"></div>
+    <main id="battlefield">
 
-<script
-type="application/json"
-id="game-state">
+    <div class="player-panel">
 
+        <h3>
+
+            YOU
+
+        </h3>
+
+        <div class="panel-stat">
+
+            Energy :
+            {{ state.energy }}
+
+        </div>
+
+        <div class="panel-stat">
+
+            Territory :
+            {{ state.territory.player1 if state.territory else 14 }}
+
+        </div>
+
+    </div>
+
+    <div id="hex-board">
+
+    </div>
+
+    <div class="enemy-panel">
+
+        <h3>
+
+            ENEMY
+
+        </h3>
+
+        <div class="panel-stat">
+
+            Territory :
+            {{ state.territory.player2 if state.territory else 14 }}
+
+        </div>
+
+    </div>
+
+</main>
+
+    <section id="hand-area">
+
+        HAND AREA
+
+    </section>
+
+    <footer id="bottom-bar">
+
+        <button id="end-turn-btn">
+
+            END TURN
+
+        </button>
+
+        <script type="application/json" id="game-state">
 {{ state|tojson }}
-
 </script>
+
+    </footer>
+
+</div>
 
 <script>
 
-const gameState =
+let selectedCard = null;
+let selectedHex = null;
+
+const state =
 
 JSON.parse(
 
@@ -209,15 +674,43 @@ document
 
 );
 
-console.log(
-gameState
-);
-
 const board =
 
 document.getElementById(
-"board"
+"hex-board"
 );
+
+function getUnitAt(
+x,
+y
+){
+
+if(
+!state.units
+){
+
+return null;
+
+}
+
+return state.units.find(
+
+unit =>
+
+unit.x === x
+
+&&
+
+unit.y === y
+
+);
+
+}
+
+function drawBoard()
+{
+
+board.innerHTML = "";
 
 for(
 
@@ -236,7 +729,7 @@ document.createElement(
 );
 
 row.className =
-"row";
+"hex-row";
 
 for(
 
@@ -248,6 +741,10 @@ x++
 
 ){
 
+const tile =
+
+state.board[y][x];
+
 const hex =
 
 document.createElement(
@@ -258,19 +755,73 @@ hex.className =
 "hex";
 
 if(
-
-x===3 &&
-
-y===3
-
+tile.territory ===
+"neutral"
 ){
 
 hex.classList.add(
-"flag"
+"neutral-territory"
+);
+
+}
+else{
+
+if(
+y <= 1
+){
+
+hex.classList.add(
+"player-territory"
+);
+
+}
+else{
+
+hex.classList.add(
+"enemy-territory"
+);
+
+}
+
+}
+
+if(
+tile.flag
+){
+
+hex.classList.add(
+"castle"
 );
 
 hex.innerHTML =
 "🏰";
+
+}
+
+const unit =
+
+getUnitAt(
+x,
+y
+);
+
+if(unit)
+{
+
+hex.innerHTML =
+
+`
+<div
+class="unit-marker">
+
+⚔️
+
+<br>
+
+${unit.hp}
+
+</div>
+`;
 
 }
 
@@ -286,30 +837,311 @@ row
 
 }
 
-document
-.getElementById(
-"debug"
-).innerHTML =
+}
+
+drawBoard();
+
+
+function drawHand()
+{
+
+const cards =
+
+document.getElementById(
+"cards"
+);
+
+cards.innerHTML = "";
+
+if(
+!state.hand
+){
+
+return;
+
+}
+
+state.hand.forEach(
+
+card => {
+
+const cardDiv =
+
+document.createElement(
+"div"
+);
+
+cardDiv.className =
+"card";
+
+cardDiv.innerHTML =
 
 `
-BOARD :
-${gameState.board ? "OK" : "NG"}
+<img
+src="/static/hexevecards/${card.image}">
 
-<br>
+<div class="card-name">
 
-HAND :
-${gameState.hand ?
-gameState.hand.length : 0}
+${card.name}
 
-<br>
+</div>
 
-UNITS :
-${gameState.units ?
-gameState.units.length : 0}
+<div class="card-cost">
+
+Cost ${card.cost}
+
+</div>
 `;
+
+cardDiv.addEventListener(
+
+"click",
+
+function(){
+
+selectedCard =
+card;
+
+highlightSummonTiles();
+
+document
+.querySelectorAll(
+".card"
+)
+.forEach(
+
+c =>
+
+c.classList.remove(
+"selected"
+)
+
+);
+
+cardDiv.classList.add(
+"selected"
+);
+
+}
+
+);
+
+cards.appendChild(
+cardDiv
+);
+
+}
+
+);
+
+}
+
+drawHand();
+
+
+function highlightSummonTiles()
+{
+
+document
+
+.querySelectorAll(
+".hex"
+)
+
+.forEach(
+
+hex =>
+
+hex.classList.remove(
+"summonable"
+)
+
+);
+
+if(
+!selectedCard
+){
+
+return;
+
+}
+
+document
+
+.querySelectorAll(
+".hex"
+)
+
+.forEach(
+
+hex => {
+
+hex.classList.add(
+"summonable"
+);
+
+}
+
+);
+
+}
+
+document
+
+.addEventListener(
+
+"click",
+
+function(event){
+
+const hex =
+
+event.target.closest(
+".hex"
+);
+
+if(
+!hex
+){
+
+return;
+
+}
+
+document
+
+.querySelectorAll(
+".hex"
+)
+
+.forEach(
+
+h =>
+
+h.classList.remove(
+"selected"
+)
+
+);
+
+hex.classList.add(
+"selected"
+);
+
+selectedHex = {
+
+x:
+
+hex.dataset.x,
+
+y:
+
+hex.dataset.y
+
+};
+
+}
+
+);
+
+hex.dataset.x = x;
+
+hex.dataset.y = y;
+
+document
+
+.getElementById(
+"end-turn-btn"
+)
+
+.addEventListener(
+
+"click",
+
+async function(){
+
+try{
+
+const response =
+
+await fetch(
+
+"/api/hexeve/end_turn",
+
+{
+
+method:"POST",
+
+headers:{
+
+"Content-Type":
+
+"application/json"
+
+},
+
+body:
+
+JSON.stringify({
+
+match_id:
+state.match_id
+
+})
+
+}
+
+);
+
+console.log(
+
+await response.json()
+
+);
+
+}
+catch(error){
+
+console.error(
+error
+);
+
+}
+
+}
+
+);
+
+const socket = io();
+
+socket.emit(
+
+"join_hexeve",
+
+{
+
+match_id:
+
+state.match_id
+
+}
+
+);
+
+socket.on(
+
+"board_update",
+
+function(){
+
+location.reload();
+
+}
+
+);
 
 </script>
 
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 </body>
-
 </html>
