@@ -785,8 +785,6 @@ return null;
 
 function renderBoard()
 {
-    function renderBoard()
-{
 
 console.log(
 "RENDER BOARD START"
@@ -1104,65 +1102,7 @@ y
 
 }
 
-async function summonCard(
 
-card,
-x,
-y
-
-){
-
-try{
-
-const response =
-await fetch(
-
-"/api/hexeve/summon",
-
-{
-
-method:"POST",
-
-headers:{
-"Content-Type":
-"application/json"
-},
-
-body:JSON.stringify({
-
-match_id:
-gameState.match_id,
-
-card_id:
-card.id,
-
-x:x,
-
-y:y
-
-})
-
-}
-
-);
-
-const result =
-await response.json();
-
-console.log(
-result
-);
-
-}
-catch(error){
-
-console.error(
-error
-);
-
-}
-
-}
 
 async function summonCard(
 
@@ -1392,4 +1332,5 @@ data.winner
 </script>
 
 </head>
+<body>
 </html>
