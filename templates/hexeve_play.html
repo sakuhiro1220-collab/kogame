@@ -538,6 +538,36 @@ pointer-events:none;
 }
 }
 
+.lovegame-btn{
+
+display:block;
+
+width:320px;
+
+margin:15px auto;
+
+padding:15px;
+
+text-align:center;
+
+text-decoration:none;
+
+color:white;
+
+font-weight:900;
+
+border-radius:14px;
+
+background:
+
+linear-gradient(
+135deg,
+#ff4f8b,
+#ff7e5f
+);
+
+}
+
 </style>
 
 </head>
@@ -661,6 +691,7 @@ pointer-events:none;
 
 let selectedCard = null;
 let selectedHex = null;
+let selectedUnit = null;
 
 const state =
 
@@ -1139,6 +1170,82 @@ location.reload();
 }
 
 );
+console.log("HEXEVE SCRIPT LOADED");
+
+document
+.querySelectorAll(".hex")
+.forEach(hex => {
+
+    hex.addEventListener(
+        "click",
+        function(){
+
+            console.log(
+                "HEX CLICK",
+                this.dataset.x,
+                this.dataset.y
+            );
+
+            document
+            .querySelectorAll(".hex")
+            .forEach(h => {
+
+                h.classList.remove(
+                    "selected"
+                );
+
+            });
+
+            this.classList.add(
+                "selected"
+            );
+
+        }
+    );
+
+});
+
+const endTurnBtn =
+
+document.getElementById(
+    "end-turn-btn"
+);
+
+if(endTurnBtn){
+
+    console.log(
+        "END TURN FOUND"
+    );
+
+    endTurnBtn.addEventListener(
+
+        "click",
+
+        function(){
+
+            alert(
+                "END TURN CLICKED"
+            );
+
+        }
+
+    );
+
+}else{
+
+    console.log(
+        "END TURN NOT FOUND"
+    );
+
+}
+<a
+href="/home"
+class="lovegame-btn">
+
+🏠 恋ゲームホームへ戻る
+
+</a>
+
 
 </script>
 

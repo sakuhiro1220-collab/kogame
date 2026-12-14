@@ -1559,6 +1559,161 @@ HEXEVE_CARDS = {
         "description": "3×3範囲へ120ダメージ"
     }
 
+    ,
+"territory_break": {
+    "name": "領土突破",
+    "image": "raigekitoppa.png",
+    "cost": 3,
+    "spell": True,
+    "description": "敵領地1マスを中立地へ戻す"
+},
+
+"territory_capture": {
+    "name": "領土奪取",
+    "image": "ryoudodassyu.png",
+    "cost": 4,
+    "spell": True,
+    "description": "敵領地1マスを自領地へ変更"
+},
+
+"barricade": {
+    "name": "バリケード",
+    "image": "barike-do.png",
+    "cost": 2,
+    "spell": True,
+    "wall_hp": 100,
+    "description": "HP100の障害物を生成"
+},
+
+"ice_wall": {
+    "name": "氷の壁",
+    "image": "koorinokabe.png",
+    "cost": 3,
+    "spell": True,
+    "wall_hp": 120,
+    "freeze_turns": 1,
+    "description": "敵の移動を妨害する壁"
+},
+
+"full_domination": {
+    "name": "全面制圧",
+    "image": "zenhouseiatu.png",
+    "cost": 6,
+    "spell": True,
+    "description": "周囲の中立地と敵領地を自陣化"
+},
+
+"territory_expand": {
+    "name": "領土拡大",
+    "image": "ryoudokakudai.png",
+    "cost": 3,
+    "spell": True,
+    "description": "隣接する中立地3マスを占領"
+},
+
+"area_control": {
+    "name": "エリアコントロール",
+    "image": "eriakontoro-ru.png",
+    "cost": 4,
+    "spell": True,
+    "duration": 3,
+    "description": "指定エリアの支配力を強化"
+},
+
+"time_stop": {
+    "name": "時間停止",
+    "image": "jikanteisi.png",
+    "cost": 5,
+    "spell": True,
+    "duration": 1,
+    "description": "敵ユニットを1ターン行動不能"
+},
+
+"end_domain": {
+    "name": "終焉の領域",
+    "image": "syuuennnoryouiki.png",
+    "cost": 7,
+    "damage": 150,
+    "area": 5,
+    "spell": True,
+    "description": "広範囲へ大ダメージ"
+},
+
+"forest_wall": {
+    "name": "森の壁",
+    "image": "morinokabe.png",
+    "cost": 2,
+    "spell": True,
+    "length": 3,
+    "wall_type": "forest",
+    "description": "指定した横3マスに森の障壁を設置する。通常移動では通過できない"
+},
+
+"stone_set": {
+    "name": "石の設置",
+    "image": "isinosetti.png",
+    "cost": 2,
+    "spell": True,
+    "hp": 50,
+    "wall_type": "stone",
+    "description": "指定した1マスにHP50の石を設置する"
+},
+
+"dragon_breath": {
+    "name": "龍王の息吹",
+    "image": "ryuuounoibuki.png",
+    "cost": 5,
+    "spell": True,
+    "damage": 45,
+    "range": 5,
+    "burn_turns": 3,
+    "description": "直線状の敵に45ダメージを与え、対象マスを3ターン炎上状態にする"
+},
+
+"gravity_chain": {
+    "name": "重力の鎖",
+    "image": "juuryokunokusari.png",
+    "cost": 4,
+    "spell": True,
+    "range": 3,
+    "duration": 1,
+    "description": "指定範囲内の敵キャラクターを1ターン移動不能にする"
+},
+
+"trap": {
+    "name": "トラップ",
+    "image": "torappu.png",
+    "cost": 2,
+    "spell": True,
+    "trap_damage": 25,
+    "trap_stop": True,
+    "hidden": True,
+    "description": "指定したマスに隠し罠を設置する。敵が踏むと25ダメージを受け移動が終了する"
+},
+
+"earthquake": {
+    "name": "大地の揺らぎ",
+    "image": "daitinoyuragi.png",
+    "cost": 4,
+    "spell": True,
+    "damage": 15,
+    "cross_range": 5,
+    "destroy_obstacle": True,
+    "description": "指定した十字5マスの範囲内の障害物を破壊し、敵キャラクターに15ダメージを与える"
+},
+
+"fire_wall": {
+    "name": "炎の壁",
+    "image": "honoonokabe.png",
+    "cost": 3,
+    "spell": True,
+    "damage": 20,
+    "duration": 3,
+    "description": "通過時20ダメージ"
+},
+
+
+
 }
 
 HEXEVE_CONFIG = {
@@ -10792,6 +10947,20 @@ def hexeve_home():
         else 0
     )
 
+    deck = (
+        HexeveDeck.query
+        .filter_by(
+            user_id=user_id
+        )
+        .first()
+    )
+
+    deck_count = (
+        len(deck.card_names)
+        if deck
+        else 0
+    )
+
     return render_template(
         "hexeve_home.html",
         user=user,
@@ -10801,7 +10970,8 @@ def hexeve_home():
         top1=top1,
         top2=top2,
         top3=top3,
-        deck_count=0
+        deck=deck,
+        deck_count=deck_count
     )
 
 @app.route("/hexeve_cards")
@@ -10904,8 +11074,94 @@ def hexeve_cards():
 
         {
             "name":"アーマーブレイク",
-            "file":"armor break.png"
-        }
+            "file":"armor_break.png"
+        },
+
+{
+    "name":"領土突破",
+    "file":"raigekitoppa.png"
+},
+
+{
+    "name":"領土奪取",
+    "file":"ryoudodassyu.png"
+},
+
+{
+    "name":"バリケード",
+    "file":"barike-do.png"
+},
+
+{
+    "name":"氷の壁",
+    "file":"koorinokabe.png"
+},
+
+{
+    "name":"全面制圧",
+    "file":"zenhouseiatu.png"
+},
+
+{
+    "name":"領土拡大",
+    "file":"ryoudokakudai.png"
+},
+
+{
+    "name":"エリアコントロール",
+    "file":"eriakontoro-ru.png"
+},
+
+{
+    "name":"時間停止",
+    "file":"jikanteisi.png"
+},
+
+{
+    "name":"終焉の領域",
+    "file":"syuuennnoryouiki.png"
+},
+
+{
+    "name":"龍王の息吹",
+    "file":"ryuuounoibuki.png"
+},
+
+{
+    "name":"石の設置",
+    "file":"isinosetti.png"
+},
+
+{
+    "name":"森の壁",
+    "file":"morinokabe.png"
+},
+
+{
+    "name":"炎の壁",
+    "file":"honoonokabe.png"
+},
+
+{
+    "name":"トラップ",
+    "file":"torappu.png"
+},
+
+{
+    "name":"重力の鎖",
+    "file":"juuryokunokusari.png"
+},
+
+{
+    "name":"大地の揺らぎ",
+    "file":"daitinoyuragi.png"
+}
+
+        
+
+
+
+        
 
     ]
 
@@ -10943,8 +11199,25 @@ def hexeve_deck():
         {"name":"メテオ","file":"meteor.png"},
         {"name":"ダークネス","file":"darkness.png"},
         {"name":"ウィンドカッター","file":"windcutter.png"},
-        {"name":"アーマーブレイク","file":"armor break.png"}
-    ]
+        {"name":"アーマーブレイク","file":"armor_break.png"},
+        {"name":"領土突破","file":"raigekitoppa.png"},
+        {"name":"領土奪取","file":"ryoudodassyu.png"},
+        {"name":"バリケード","file":"barike-do.png"},
+        {"name":"氷の壁","file":"koorinokabe.png"},
+        {"name":"全面制圧","file":"zenhouseiatu.png"},
+        {"name":"領土拡大","file":"ryoudokakudai.png"},
+        {"name":"エリアコントロール","file":"eriakontoro-ru.png"},
+        {"name":"時間停止","file":"jikanteisi.png"},
+        {"name":"終焉の領域","file":"syuuennnoryouiki.png"},
+        {"name":"龍王の息吹","file":"ryuuounoibuki.png"},
+        {"name":"石の設置","file":"isinosetti.png"},
+        {"name":"森の壁","file":"morinokabe.png"},
+        {"name":"炎の壁","file":"honoonokabe.png"},
+        {"name":"トラップ","file":"torappu.png"},
+        {"name":"重力の鎖","file":"juuryokunokusari.png"},
+        {"name":"大地の揺らぎ","file":"daitinoyuragi.png"}
+
+    ]   
 
     deck = (
         HexeveDeck.query

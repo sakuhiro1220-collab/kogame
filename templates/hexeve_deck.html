@@ -462,14 +462,38 @@ function renderDeck(){
         );
 
         div.className =
-        "deck-slot";
+"deck-slot";
 
-        div.innerText =
-        deck[i]
-        ?
-        `${i+1}. ${deck[i]}`
-        :
-        `${i+1}. EMPTY`;
+if(deck[i]){
+
+    div.innerHTML =
+
+    `
+    ${i+1}. ${deck[i]}
+
+    <button
+    onclick="removeCard(${i})"
+    style="
+        margin-left:auto;
+        margin-right:10px;
+        background:#ff4444;
+        color:white;
+        border:none;
+        border-radius:8px;
+        padding:5px 10px;
+        cursor:pointer;
+    ">
+    ✕
+    </button>
+    `;
+
+}
+else{
+
+    div.innerText =
+    `${i+1}. EMPTY`;
+
+}
 
         slots.appendChild(
             div
@@ -485,6 +509,17 @@ function renderDeck(){
 
 }
 
+
+function removeCard(index){
+
+    deck.splice(
+        index,
+        1
+    );
+
+    renderDeck();
+
+}
 function addCard(name){
 
     if(
@@ -505,11 +540,78 @@ function addCard(name){
 
 }
 
-function saveDeck(){
+async function saveDeck(){
 
-    alert(
-        "次の段階でDB保存を接続します"
-    );
+    if(deck.length !== 10){
+
+        alert(
+            "デッキは10枚必要です"
+        );
+
+        return;
+
+    }
+
+    try{
+
+        const response =
+
+        await fetch(
+
+            "/save_hexeve_deck",
+
+            {
+
+                method:"POST",
+
+                headers:{
+                    "Content-Type":
+                    "application/json"
+                },
+
+                body:JSON.stringify({
+
+                    cards:deck
+
+                })
+
+            }
+
+        );
+
+        const result =
+
+        await response.json();
+
+        if(
+            result.success
+        ){
+
+            alert(
+                "デッキを保存しました"
+            );
+
+        }
+        else{
+
+            alert(
+                result.message
+            );
+
+        }
+
+    }
+    catch(error){
+
+        console.error(
+            error
+        );
+
+        alert(
+            "保存エラー"
+        );
+
+    }
 
 }
 
