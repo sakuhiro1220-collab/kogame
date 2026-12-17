@@ -3,6 +3,8 @@
 
 <head>
 
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
 <meta charset="UTF-8">
 
 <meta
@@ -507,35 +509,22 @@ box-shadow:
 }
 
 .unit-marker{
-
-font-size:26px;
-
-font-weight:bold;
+    font-size:26px;
+    font-weight:bold;
+}
 
 .hex.selectable{
-
-box-shadow:
-
-0 0 20px #00ff88;
-
+    box-shadow:0 0 20px #00ff88;
 }
 
 .hex.selected{
-
-outline:
-4px solid gold;
-
-z-index:10;
-
+    outline:4px solid gold;
+    z-index:10;
 }
 
 .card.disabled{
-
-opacity:0.5;
-
-pointer-events:none;
-
-}
+    opacity:0.5;
+    pointer-events:none;
 }
 
 .lovegame-btn{
@@ -566,6 +555,26 @@ linear-gradient(
 #ff7e5f
 );
 
+}
+
+#hand-area{
+    min-height:220px;
+    height:auto;
+    padding:20px 12px;
+    overflow-x:auto;
+}
+
+#cards{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    width:100%;
+    overflow-x:auto;
+    padding:12px;
+}
+
+#cards .card{
+    flex-shrink:0;
 }
 
 </style>
@@ -663,13 +672,13 @@ linear-gradient(
 
     </div>
 
+
+
 </main>
 
     <section id="hand-area">
-
-        HAND AREA
-
-    </section>
+    <div id="cards"></div>
+</section>
 
     <footer id="bottom-bar">
 
@@ -784,6 +793,9 @@ document.createElement(
 
 hex.className =
 "hex";
+
+hex.dataset.x = x;
+hex.dataset.y = y;
 
 if(
 tile.territory ===
@@ -1238,17 +1250,8 @@ if(endTurnBtn){
     );
 
 }
-<a
-href="/home"
-class="lovegame-btn">
-
-🏠 恋ゲームホームへ戻る
-
-</a>
 
 
 </script>
-
-<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 </body>
 </html>

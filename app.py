@@ -1377,6 +1377,8 @@ HEXEVE_CARDS = {
 
         "range": 5,
 
+        "category": "unit",
+
         "attack_type": "straight",
         "summon_sickness": True,
         "description":
@@ -1390,6 +1392,7 @@ HEXEVE_CARDS = {
         "attack": 35,
         "move": 1,
         "range": 1,
+        "category": "unit",
         "summon_sickness": True,
         "description": "標準的な前衛ユニット"
     },
@@ -1403,6 +1406,7 @@ HEXEVE_CARDS = {
         "attack": 40,
         "move": 2,
         "range": 1,
+        "category": "unit",
         "summon_sickness": True,
         "description": "移動後も攻撃可能"
     },
@@ -1414,6 +1418,7 @@ HEXEVE_CARDS = {
         "attack": 55,
         "move": 2,
         "range": 1,
+        "category": "unit",
         "summon_sickness": True,
         "description": "背後攻撃で+20ダメージ"
     },
@@ -1426,6 +1431,7 @@ HEXEVE_CARDS = {
         "move": 1,
         "range": 2,
         "heal": 30,
+        "category": "unit",
         "summon_sickness": True,
         "description": "味方1体を30回復"
     },
@@ -1437,6 +1443,7 @@ HEXEVE_CARDS = {
         "attack": 50,
         "move": 1,
         "range": 1,
+        "category": "unit",
         "damage_reduction": 20,
         "summon_sickness": True,
         "description": "受けるダメージ20%軽減"
@@ -1450,6 +1457,7 @@ HEXEVE_CARDS = {
         "move": 2,
         "range": 2,
         "freeze_turns": 1,
+        "category": "unit",
         "summon_sickness": True,
         "description": "攻撃対象を1ターン移動不能"
     },
@@ -1462,6 +1470,7 @@ HEXEVE_CARDS = {
         "move": 1,
         "range": 4,
         "splash": 20,
+        "category": "unit",
         "summon_sickness": True,
         "description": "周囲1マスに20ダメージ"
     },
@@ -1474,6 +1483,7 @@ HEXEVE_CARDS = {
         "move": 2,
         "range": 2,
         "flying": True,
+        "category": "unit",
         "summon_sickness": True,
         "description": "飛行。障害物を無視"
     },
@@ -1486,6 +1496,7 @@ HEXEVE_CARDS = {
         "move": 2,
         "range": 2,
         "revive_hp": 100,
+        "category": "unit",
         "summon_sickness": True,
         "description": "撃破時に一度だけ復活"
     },
@@ -1495,6 +1506,7 @@ HEXEVE_CARDS = {
         "cost": 1,
         "damage": 40,
         "spell": True,
+        "category": "spell",
         "description": "敵1体に40ダメージ"
     },
 
@@ -1504,6 +1516,7 @@ HEXEVE_CARDS = {
         "damage": 35,
         "range": 3,
         "spell": True,
+        "category": "spell",
         "description": "直線3マスに35ダメージ"
     },
 
@@ -1512,6 +1525,7 @@ HEXEVE_CARDS = {
         "cost": 2,
         "damage": 70,
         "spell": True,
+        "category": "spell",
         "description": "敵1体に70ダメージ"
     },
 
@@ -1521,6 +1535,7 @@ HEXEVE_CARDS = {
         "damage": 50,
         "freeze_turns": 1,
         "spell": True,
+        "category": "spell",
         "description": "50ダメージ＋1ターン凍結"
     },
 
@@ -1529,6 +1544,7 @@ HEXEVE_CARDS = {
         "cost": 2,
         "spell": True,
         "duration": 2,
+        "category": "debuff",
         "description": "防御効果を2ターン無効化"
     },
 
@@ -1538,6 +1554,7 @@ HEXEVE_CARDS = {
         "damage": 80,
         "range": 5,
         "spell": True,
+        "category": "spell",
         "description": "直線5マスへ80ダメージ"
     },
 
@@ -1547,6 +1564,7 @@ HEXEVE_CARDS = {
         "spell": True,
         "duration": 2,
         "attack_down": 15,
+        "category": "debuff",
         "description": "敵全体ATK-15"
     },
 
@@ -1556,23 +1574,28 @@ HEXEVE_CARDS = {
         "damage": 120,
         "area": 3,
         "spell": True,
+        "category": "spell",
         "description": "3×3範囲へ120ダメージ"
     }
 
     ,
 "territory_break": {
-    "name": "領土突破",
+    "name": "雷撃突破",
     "image": "raigekitoppa.png",
-    "cost": 3,
+    "cost": 4,
+    "damage": 20,
+    "push_back": 1,
     "spell": True,
-    "description": "敵領地1マスを中立地へ戻す"
+    "category": "territory",
+    "description": "直線状の敵に20ダメージを与え、１マス後退させる"
 },
 
 "territory_capture": {
     "name": "領土奪取",
     "image": "ryoudodassyu.png",
-    "cost": 4,
+    "cost": 2,
     "spell": True,
+    "category": "territory",
     "description": "敵領地1マスを自領地へ変更"
 },
 
@@ -1581,17 +1604,19 @@ HEXEVE_CARDS = {
     "image": "barike-do.png",
     "cost": 2,
     "spell": True,
-    "wall_hp": 100,
-    "description": "HP100の障害物を生成"
+    "wall_hp": 50,
+    "category": "structure",
+    "description": "HP50の障害物を生成"
 },
 
 "ice_wall": {
     "name": "氷の壁",
     "image": "koorinokabe.png",
-    "cost": 3,
+    "cost": 2,
     "spell": True,
-    "wall_hp": 120,
+    "wall_hp": 40,
     "freeze_turns": 1,
+    "category": "structure",
     "description": "敵の移動を妨害する壁"
 },
 
@@ -1600,15 +1625,17 @@ HEXEVE_CARDS = {
     "image": "zenhouseiatu.png",
     "cost": 6,
     "spell": True,
+    "category": "territory",
     "description": "周囲の中立地と敵領地を自陣化"
 },
 
 "territory_expand": {
     "name": "領土拡大",
     "image": "ryoudokakudai.png",
-    "cost": 3,
+    "cost": 2,
     "spell": True,
-    "description": "隣接する中立地3マスを占領"
+    "category": "territory",
+    "description": "隣接する中立地1マスを占領"
 },
 
 "area_control": {
@@ -1617,6 +1644,7 @@ HEXEVE_CARDS = {
     "cost": 4,
     "spell": True,
     "duration": 3,
+    "category": "territory",
     "description": "指定エリアの支配力を強化"
 },
 
@@ -1626,6 +1654,7 @@ HEXEVE_CARDS = {
     "cost": 5,
     "spell": True,
     "duration": 1,
+    "category": "debuff",
     "description": "敵ユニットを1ターン行動不能"
 },
 
@@ -1636,6 +1665,7 @@ HEXEVE_CARDS = {
     "damage": 150,
     "area": 5,
     "spell": True,
+    "category": "spell",
     "description": "広範囲へ大ダメージ"
 },
 
@@ -1646,27 +1676,30 @@ HEXEVE_CARDS = {
     "spell": True,
     "length": 3,
     "wall_type": "forest",
+    "category": "structure",
     "description": "指定した横3マスに森の障壁を設置する。通常移動では通過できない"
 },
 
 "stone_set": {
     "name": "石の設置",
     "image": "isinosetti.png",
-    "cost": 2,
+    "cost": 1,
     "spell": True,
     "hp": 50,
     "wall_type": "stone",
+    "category": "structure",
     "description": "指定した1マスにHP50の石を設置する"
 },
 
 "dragon_breath": {
     "name": "龍王の息吹",
     "image": "ryuuounoibuki.png",
-    "cost": 5,
+    "cost": 6,
     "spell": True,
     "damage": 45,
     "range": 5,
     "burn_turns": 3,
+    "category": "spell",
     "description": "直線状の敵に45ダメージを与え、対象マスを3ターン炎上状態にする"
 },
 
@@ -1677,6 +1710,7 @@ HEXEVE_CARDS = {
     "spell": True,
     "range": 3,
     "duration": 1,
+    "category": "debuff",
     "description": "指定範囲内の敵キャラクターを1ターン移動不能にする"
 },
 
@@ -1688,17 +1722,19 @@ HEXEVE_CARDS = {
     "trap_damage": 25,
     "trap_stop": True,
     "hidden": True,
+    "category": "trap",
     "description": "指定したマスに隠し罠を設置する。敵が踏むと25ダメージを受け移動が終了する"
 },
 
 "earthquake": {
     "name": "大地の揺らぎ",
     "image": "daitinoyuragi.png",
-    "cost": 4,
+    "cost": 3,
     "spell": True,
     "damage": 15,
     "cross_range": 5,
     "destroy_obstacle": True,
+    "category": "spell",
     "description": "指定した十字5マスの範囲内の障害物を破壊し、敵キャラクターに15ダメージを与える"
 },
 
@@ -1709,6 +1745,7 @@ HEXEVE_CARDS = {
     "spell": True,
     "damage": 20,
     "duration": 3,
+    "category": "structure",
     "description": "通過時20ダメージ"
 },
 
@@ -3533,69 +3570,7 @@ def allowed_file(filename):
 # -------------------------
 # トランプ画像読み込み
 # -------------------------
-def load_card_images():
-    card_dir = "static/cards"
-    if not os.path.exists(card_dir):
-        return []
 
-    files = os.listdir(card_dir)
-    cards = []
-
-    pattern = re.compile(
-        r"card_(spades|hearts|diamonds|clubs)_(A|J|Q|K|10|[0-9]{2})",
-        re.IGNORECASE
-    )
-
-    for f in files:
-        m = pattern.search(f)
-        if not m:
-            continue
-
-        suit_raw = m.group(1).lower()
-        num_raw = m.group(2).upper()
-
-        suit_map = {
-            "spades": "spade",
-            "hearts": "heart",
-            "diamonds": "diamond",
-            "clubs": "club"
-        }
-        suit = suit_map.get(suit_raw, suit_raw)
-
-        if num_raw in ["A", "J", "Q", "K", "10"]:
-            num = num_raw
-        else:
-            num = str(int(num_raw))
-
-        value_table = {
-            "3": 3, "4": 4, "5": 5, "6": 6,
-            "7": 7, "8": 8, "9": 9, "10": 10,
-            "J": 11, "Q": 12, "K": 13, "A": 14,
-            "2": 15
-        }
-        if num not in value_table:
-            continue
-
-        cards.append({
-            "suit": suit,
-            "num": num,
-            "img": f"/static/cards/{f}",
-            "value": value_table[num]
-        })
-
-    return cards
-
-
-def check_bind(field):
-    """場の最後のカードが縛りを発生させるカードなら、そのマークを返す。"""
-    if not field:
-        return None
-
-    last = field[-1]
-    if last.get("num") == "5":
-        return last.get("suit")
-
-    return None
 
 def get_player_state(
     match,
@@ -11292,1099 +11267,6 @@ def save_hexeve_deck():
     return jsonify({
         "success":True
     })
-
-
-
-
-ENTRY_COST = 50
-
-REWARD_TABLE = {
-    1: 100,
-    2: 70,
-    3: 25,
-    4: 0
-}
-
-POINT_TABLE = {
-    "大富豪": 3,
-    "富豪": 2,
-    "貧民": 1,
-    "大貧民": 0
-}
-
-import uuid
-
-daifugo_rooms = {}
-
-waiting_players = []
-
-
-@socketio.on("connect")
-def connect():
-
-    user_id = session.get("user_id")
-
-    if user_id:
-        join_room(user_id)
-
-        print(f"{user_id} 接続")
-
-
-@app.route("/matching_daifugo_home")
-def matching_daifugo_home():
-
-    user_id = session.get("user_id")
-
-    if not user_id:
-        return redirect(url_for("top"))
-
-    return render_template(
-        "matching_daifugo_home.html"
-    )
-
-
-@socketio.on("daifugo_match_request")
-def daifugo_match_request():
-
-    user_id = session.get("user_id")
-
-    if not user_id:
-        return
-
-    if users[user_id]["coins"] < ENTRY_COST:
-
-        socketio.emit(
-            "match_error",
-            {
-                "message":
-                f"{ENTRY_COST}コイン必要です"
-            },
-            room=user_id
-        )
-
-        return
-
-    if user_id not in waiting_players:
-
-        waiting_players.append(user_id)
-
-    socketio.emit(
-        "daifugo_match_update",
-        {
-            "count": len(waiting_players)
-        }
-    )
-
-    check_daifugo_matching()
-
-
-def check_daifugo_matching():
-
-    global waiting_players
-
-    if len(waiting_players) < 4:
-        return
-
-    players = waiting_players[:4]
-
-    waiting_players = waiting_players[4:]
-
-    room_id = str(uuid.uuid4())
-
-    daifugo_rooms[room_id] = {
-        "players": players,
-        "joined_users": []
-    }
-
-    start_online_daifugo(room_id)
-
-    # 4人だけへ通知
-    for uid in players:
-
-        socketio.emit(
-            "daifugo_match_start",
-            {
-                "room_id": room_id
-            },
-            room=uid
-        )
-
-
-def start_online_daifugo(room_id):
-    """Initialize the game state for a newly matched Daifugo room."""
-    room = daifugo_rooms.get(room_id)
-    if not room or len(room.get("players", [])) != 4:
-        return
-
-    deck = load_card_images()
-    if len(deck) < 52:
-        return
-
-    random.shuffle(deck)
-    now = time.time()
-    room["game"] = {
-        "hands": {
-            f"p{i + 1}": deck[i * 13:(i + 1) * 13]
-            for i in range(4)
-        },
-        "field": [],
-        "round": 1,
-        "turn": random.choice(["p1", "p2", "p3", "p4"]),
-        "revolution": False,
-        "bind_suit": None,
-        "last_suit": None,
-        "jback_active": False,
-        "pass_count": 0,
-        "last_player": None,
-        "last_action": {f"p{i + 1}": now for i in range(4)},
-        "finished": {f"p{i + 1}": False for i in range(4)},
-        "finish_order": [],
-        "state_mode": "normal",
-        "state_message": "ゲーム開始"
-    }
-
-def check_cpu_match():
-
-    time.sleep(CPU_WAIT_SECONDS)
-
-    global waiting_players
-
-    if len(waiting_players) == 0:
-        return
-
-    if len(waiting_players) >= 4:
-        return
-
-    players = waiting_players[:]
-
-    while len(players) < 4:
-
-        players.append(
-            f"CPU{len(players)+1}"
-        )
-
-    waiting_players.clear()
-
-    room_id = str(uuid.uuid4())
-
-    daifugo_rooms[room_id] = {
-
-        "players": players,
-
-        "joined_users": [],
-
-        "game": None,
-
-        "created_at": time.time()
-    }
-
-    for uid in players:
-
-        if uid.startswith("CPU"):
-            continue
-
-        socketio.emit(
-            "daifugo_match_start",
-            {
-                "room_id": room_id
-            },
-            room=uid
-        )
-
-@socketio.on("disconnect")
-def disconnect():
-
-    user_id = session.get("user_id")
-
-    if not user_id:
-        return
-
-    print(
-        user_id,
-        "切断"
-    )
-
-    for room_id, room in daifugo_rooms.items():
-
-        if user_id in room["players"]:
-
-            room.setdefault(
-                "disconnected",
-                []
-            )
-
-@socketio.on("connect")
-def connect():
-
-    user_id = session.get("user_id")
-
-    if not user_id:
-        return
-
-    join_room(user_id)
-
-    print(
-        f"{user_id} 接続"
-    )
-
-    for room_id, room in daifugo_rooms.items():
-
-        if user_id in room["players"]:
-
-            join_room(room_id)
-
-            if (
-                "disconnected" in room
-                and
-                user_id in room["disconnected"]
-            ):
-
-                room["disconnected"].remove(
-                    user_id
-                )
-
-                socketio.emit(
-                    "reconnected",
-                    {
-                        "message":
-                        "再接続しました"
-                    },
-                    room=user_id
-                )
-
-@app.route("/matching_daifugo_online_play")
-def matching_daifugo_online_play():
-
-    user_id = session.get("user_id")
-
-    if not user_id:
-        return redirect(url_for("top"))
-
-    room_id = request.args.get("room_id")
-
-    if room_id not in daifugo_rooms:
-        return "部屋が存在しません"
-
-    room = daifugo_rooms[room_id]
-
-    my_pid = None
-
-    for i, uid in enumerate(room["players"]):
-
-        if uid == user_id:
-
-            my_pid = f"p{i+1}"
-            break
-
-    if my_pid is None:
-        return "参加権限がありません"
-
-    game = room["game"]
-
-    return render_template(
-        "matching_daifugo_online_play.html",
-        room_id=room_id,
-        my_pid=my_pid,
-        hands=game["hands"],
-        field=game["field"],
-        round=game["round"],
-        state_message=game["state_message"]
-    )
-
-
-# -------------------------
-# ゲーム開始（手札配布）
-# -------------------------
-# -------------------------
-# ゲーム開始
-# -------------------------
-
-game = {
-    "last_suit": None,
-    "jback_active": False,
-    "round": 1,
-    "pass_count": 0,
-    "last_player": None,
-    "last_action": {},
-}
-
-
-def get_strength(card):
-
-    order = {
-        "3": 3,
-        "4": 4,
-        "5": 5,
-        "6": 6,
-        "7": 7,
-        "8": 8,
-        "9": 9,
-        "10": 10,
-        "J": 11,
-        "Q": 12,
-        "K": 13,
-        "A": 14,
-        "2": 15
-    }
-
-    return order[card["num"]]
-
-def is_straight(cards):
-
-    if len(cards) < 3:
-        return False
-
-    suits = {
-        c["suit"]
-        for c in cards
-    }
-
-    if len(suits) != 1:
-        return False
-
-    values = sorted(
-        get_strength(c)
-        for c in cards
-    )
-
-    for i in range(len(values) - 1):
-
-        if values[i + 1] != values[i] + 1:
-            return False
-
-    return True
-
-def can_play(game, pid, played):
-
-    field = game["field"]
-
-    revolution = game["revolution"]
-
-    bind_suit = game["bind_suit"]
-
-    if len(played) == 0:
-        return False
-
-    nums = {
-        c["num"]
-        for c in played
-    }
-
-    played_straight = is_straight(
-        played
-    )
-
-    # 同じ数字か階段のみ
-    if not played_straight:
-
-        if len(nums) != 1:
-            return False
-
-    # 縛り
-    if bind_suit:
-
-        for c in played:
-
-            if c["suit"] != bind_suit:
-                return False
-
-    # 場が空
-    if not field:
-        return True
-
-    field_straight = is_straight(
-        field
-    )
-
-    # 場が階段
-    if field_straight:
-
-        if not played_straight:
-            return False
-
-        if len(played) != len(field):
-            return False
-
-        played_power = min(
-            get_strength(c)
-            for c in played
-        )
-
-        field_power = min(
-            get_strength(c)
-            for c in field
-        )
-
-        if revolution:
-            return played_power < field_power
-
-        return played_power > field_power
-
-    # 通常札
-
-def next_turn_online(game, pid):
-
-    order = [
-        "p1",
-        "p2",
-        "p3",
-        "p4"
-    ]
-
-    idx = order.index(pid)
-
-    for _ in range(4):
-
-        idx = (idx + 1) % 4
-
-        next_pid = order[idx]
-
-        if not game["finished"][next_pid]:
-            return next_pid
-
-    return pid
-
-def skip_turn(game, pid):
-
-    current = pid
-
-    for _ in range(2):
-
-        current = next_turn_online(
-            game,
-            current
-        )
-
-    return current
-
-def apply_special_rules_online(
-    game,
-    played,
-    pid
-):
-
-    num = played[0]["num"]
-
-    # 8切り
-    if num == "8":
-
-        game["field"] = []
-
-        game["bind_suit"] = None
-
-        game["last_suit"] = None
-
-        game["pass_count"] = 0
-
-        game["state_mode"] = "eightcut"
-
-        game["state_message"] = (
-            f"{pid} が8切り"
-        )
-
-        return "eightcut"
-
-    # Jバック
-    if num == "J":
-
-        game["revolution"] = (
-            not game["revolution"]
-        )
-
-        game["jback_active"] = True
-
-        game["state_mode"] = "jback"
-
-        game["state_message"] = (
-            f"{pid} がJバック"
-        )
-
-        return "jback"
-
-    # 革命
-    nums = {
-        c["num"]
-        for c in played
-    }
-
-    if len(played) == 4 and len(nums) == 1:
-
-        game["revolution"] = (
-            not game["revolution"]
-        )
-
-        game["state_mode"] = "revolution"
-
-        game["state_message"] = (
-            f"{pid} が革命"
-        )
-
-        return "revolution"
-
-    # 5スキップ
-    if num == "5":
-
-        game["state_mode"] = "skip"
-
-        game["state_message"] = (
-            f"{pid} が5スキップ"
-        )
-
-        return "skip"
-
-    game["state_mode"] = "normal"
-
-    return "normal"
-
-@socketio.on("play_card")
-def play_card(data):
-
-    room_id = data["room_id"]
-    pid = data["pid"]
-    selected = data["selected"]
-
-    if room_id not in daifugo_rooms:
-        return
-
-    game = daifugo_rooms[room_id]["game"]
-
-    if pid != game["turn"]:
-        return
-
-    if game["finished"][pid]:
-        return
-
-    hand = game["hands"][pid]
-
-    played = []
-
-    for i in selected:
-
-        if i < 0:
-            return
-
-        if i >= len(hand):
-            return
-
-        played.append(hand[i])
-
-    if not can_play(
-        game,
-        pid,
-        played
-    ):
-
-        game["state_message"] = (
-            "そのカードは出せません"
-        )
-
-        socketio.emit(
-            "update_game",
-            {
-                "room_id": room_id,
-                "game": game
-            },
-            room=room_id
-        )
-
-        return
-
-    # 手札削除
-    for i in sorted(
-        selected,
-        reverse=True
-    ):
-        hand.pop(i)
-
-    game["hands"][pid] = hand
-
-    game["field"] = played
-
-    game["last_player"] = pid
-
-    game["pass_count"] = 0
-
-    # 縛り判定
-    suits = {
-        c["suit"]
-        for c in played
-    }
-
-    if len(suits) == 1:
-
-        current_suit = played[0]["suit"]
-
-        if game["last_suit"] == current_suit:
-
-            game["bind_suit"] = current_suit
-
-        game["last_suit"] = current_suit
-
-    else:
-
-        game["last_suit"] = None
-
-    game["last_action"][pid] = time.time()
-
-    mode = apply_special_rules_online(
-        game,
-        played,
-        pid
-    )
-
-    # 上がり
-    if len(hand) == 0:
-
-        if not game["finished"][pid]:
-            game["finished"][pid] = True
-
-            game["finish_order"].append(
-                pid
-            )
-
-    # 最後の1人を自動追加
-    alive = [
-        p
-        for p in game["finished"]
-        if not game["finished"][p]
-    ]
-
-    if len(alive) == 1:
-
-        last_pid = alive[0]
-
-        game["finished"][last_pid] = True
-
-        game["finish_order"].append(
-            last_pid
-        )
-
-        finish_daifugo_game(
-            room_id
-        )
-
-        return
-
-    # ターン処理
-    if mode == "eightcut":
-
-        game["turn"] = pid
-
-    elif mode == "skip":
-
-        game["turn"] = skip_turn(
-            game,
-            pid
-        )
-
-    else:
-
-        game["turn"] = next_turn_online(
-            game,
-            pid
-        )
-
-    socketio.emit(
-        "update_game",
-        {
-            "room_id": room_id,
-            "game": game
-        },
-        room=room_id
-    )
-
-@socketio.on("pass")
-def pass_turn(data):
-
-    room_id = data["room_id"]
-    pid = data["pid"]
-
-    if room_id not in daifugo_rooms:
-        return
-
-    game = daifugo_rooms[room_id]["game"]
-
-    if pid != game["turn"]:
-        return
-
-    if game["finished"][pid]:
-        return
-
-    game["pass_count"] += 1
-
-    alive_count = sum(
-        1
-        for p in game["finished"]
-        if not game["finished"][p]
-    )
-
-    # 最後に出した人以外の全員がパス
-    if game["pass_count"] >= alive_count - 1:
-
-        game["field"] = []
-
-        game["bind_suit"] = None
-
-        game["last_suit"] = None
-
-        game["pass_count"] = 0
-
-        # Jバック解除
-        if game["jback_active"]:
-
-            game["revolution"] = (
-                not game["revolution"]
-            )
-
-            game["jback_active"] = False
-
-        game["turn"] = game["last_player"]
-
-        game["state_mode"] = "normal"
-
-        game["state_message"] = (
-            "場流し"
-        )
-
-    else:
-
-        game["turn"] = next_turn_online(
-            game,
-            pid
-        )
-
-        game["state_message"] = (
-            f"{pid} がパス"
-        )
-
-    socketio.emit(
-        "update_game",
-        {
-            "room_id": room_id,
-            "game": game
-        },
-        room=room_id
-    )
-
-def finish_daifugo_game(room_id):
-
-    if room_id not in daifugo_rooms:
-        return
-
-    room = daifugo_rooms[room_id]
-
-    game = room["game"]
-
-    finish_order = game["finish_order"][:]
-
-    labels = [
-        "大富豪",
-        "富豪",
-        "貧民",
-        "大貧民"
-    ]
-
-    final_ranks = {}
-
-    for i, pid in enumerate(finish_order):
-
-        if i < len(labels):
-
-            final_ranks[pid] = labels[i]
-
-    # 報酬配布
-    for i, pid in enumerate(finish_order):
-
-        reward = REWARD_TABLE.get(
-            i + 1,
-            0
-        )
-
-        player_index = (
-            int(pid.replace("p", "")) - 1
-        )
-
-        user_id = room["players"][
-            player_index
-        ]
-
-        if user_id.startswith("CPU"):
-            continue
-
-        users[user_id]["coins"] += reward
-
-    save_json(
-        USERS_FILE,
-        users
-    )
-
-    socketio.emit(
-        "final_result",
-        {
-            "finish_order":
-            finish_order,
-
-            "final_ranks":
-            final_ranks,
-
-            "rewards":
-            REWARD_TABLE
-        },
-        room=room_id
-    )
-
-    if room_id in daifugo_rooms:
-
-        del daifugo_rooms[room_id]
-# -------------------------
-# ラウンド終了（全員上がった）
-# -------------------------
-# -------------------------
-# 次ラウンド
-# -------------------------
-@socketio.on("next_round")
-def next_round(data):
-
-    room_id = data["room_id"]
-
-    if room_id not in daifugo_rooms:
-        return
-
-    game = daifugo_rooms[room_id]["game"]
-
-    # 3ラウンド終了
-    if game["round"] >= 3:
-
-        finish_daifugo_game(room_id)
-
-        return
-
-    labels = [
-        "大富豪",
-        "富豪",
-        "貧民",
-        "大貧民"
-    ]
-
-    ranks = {}
-
-    for i, pid in enumerate(game["finish_order"]):
-
-        ranks[pid] = labels[i]
-
-    # -------------------------
-    # カード交換
-    # -------------------------
-
-    def give_cards(from_pid, to_pid, count):
-
-        hand_from = game["hands"][from_pid]
-
-        hand_to = game["hands"][to_pid]
-
-        sorted_from = sorted(
-            hand_from,
-            key=lambda c: c["value"]
-        )
-
-        give = sorted_from[:count]
-
-        for c in give:
-
-            hand_from.remove(c)
-
-            hand_to.append(c)
-
-    daifugo_pid = None
-    daihinmin_pid = None
-
-    fugo_pid = None
-    hinmin_pid = None
-
-    for pid, rank in ranks.items():
-
-        if rank == "大富豪":
-            daifugo_pid = pid
-
-        elif rank == "大貧民":
-            daihinmin_pid = pid
-
-        elif rank == "富豪":
-            fugo_pid = pid
-
-        elif rank == "貧民":
-            hinmin_pid = pid
-
-    if daifugo_pid and daihinmin_pid:
-
-        give_cards(
-            daihinmin_pid,
-            daifugo_pid,
-            2
-        )
-
-    if fugo_pid and hinmin_pid:
-
-        give_cards(
-            hinmin_pid,
-            fugo_pid,
-            1
-        )
-
-    # -------------------------
-    # ラウンド初期化
-    # -------------------------
-
-    game["field"] = []
-
-    game["bind_suit"] = None
-
-    game["revolution"] = False
-
-    game["state_mode"] = "normal"
-
-    game["state_message"] = (
-        "ラウンド開始"
-    )
-
-    game["finished"] = {
-        "p1": False,
-        "p2": False,
-        "p3": False,
-        "p4": False
-    }
-
-    game["finish_order"] = []
-
-    game["round"] += 1
-
-    game["turn"] = random.choice(
-    ["p1", "p2", "p3", "p4"]
-)
-
-    socketio.emit(
-        "update_game",
-        {
-            "room_id": room_id,
-            "game": game
-        },
-        room=room_id
-    )
-
-def check_afk(room_id):
-
-    if room_id not in daifugo_rooms:
-        return
-
-    game = daifugo_rooms[room_id]["game"]
-
-    now = time.time()
-
-    for pid, last in game["last_action"].items():
-
-        if now - last > 60:
-
-            game["turn"] = next_turn_online(
-                pid
-            )
-
-            socketio.emit(
-                "update_game",
-                {
-                    "room_id": room_id,
-                    "game": game
-                },
-                room=room_id
-            )
-# -------------------------
-# 最終結果
-# -------------------------
-def finish_daifugo_game(room_id):
-
-    if room_id not in daifugo_rooms:
-        return
-
-    room = daifugo_rooms[room_id]
-
-    game = room["game"]
-
-    finish_order = game["finish_order"]
-
-    labels = [
-        "大富豪",
-        "富豪",
-        "貧民",
-        "大貧民"
-    ]
-
-    final_ranks = {}
-
-
-
-    # -------------------------
-    # 順位決定
-    # -------------------------
-
-    for i, pid in enumerate(finish_order):
-
-        final_ranks[pid] = labels[i]
-
-    # -------------------------
-    # コイン配布
-    # -------------------------
-
-    for i, pid in enumerate(finish_order):
-
-        reward = REWARD_TABLE.get(
-            i + 1,
-            0
-        )
-
-        player_index = (
-            int(pid.replace("p", "")) - 1
-        )
-
-        user_id = room["players"][
-            player_index
-        ]
-
-        # CPUは除外
-        if user_id.startswith("CPU"):
-            continue
-
-        users[user_id]["coins"] += reward
-
-    save_json(
-        USERS_FILE,
-        users
-    )
-
-    # -------------------------
-    # 結果送信
-    # -------------------------
-
-    socketio.emit(
-        "final_result",
-        {
-            "finish_order":
-            finish_order,
-
-            "final_ranks":
-            final_ranks,
-
-            "rewards":
-            REWARD_TABLE
-        },
-        room=room_id
-    )
-
-    # -------------------------
-    # 部屋削除
-    # -------------------------
-
-    if room_id in daifugo_rooms:
-
-        del daifugo_rooms[room_id]
 # -------------------------
 # ゲーム3：スピードゲーム（オンライン対戦）
 # -------------------------
