@@ -1349,6 +1349,20 @@ SOCKET.IO
 const socket =
 io();
 
+socket.on("hexeve_match_error", function(data) {
+
+    alert(data.message);
+
+    const btn = document.getElementById(
+        "startBattleBtn"
+    );
+
+    if (btn) {
+        btn.disabled = false;
+        btn.textContent = "⚔️ マッチング開始";
+    }
+
+});
 /* =====================================
 ONLINE STATUS
 ===================================== */

@@ -3337,73 +3337,137 @@ def emit_match_finished(
 hexeve_queue = []
 
 
-@socketio.on(
-    "join_hexeve_queue"
-)
+# ==========================================
+# HEXEVE MATCHING
+# ==========================================
+
+@socketio.on("join_hexeve_queue")
 def join_hexeve_queue():
 
-    user_id = session.get(
-        "user_id"
-    )
+    user_id = session.get("user_id")
 
     if not user_id:
+        emit("hexeve_match_error", {
+            "message": "ログインしてください"
+        })
         return
 
+    # 保存済みデッキ確認
+    my_deck = HexeveDeck.query.filter_by(
+        user_id=user_id
+    ).first()
+
+    if not my_deck or len(my_deck.card_names or []) != 10:
+        emit("hexeve_match_error", {
+            "message": "先に10枚のデッキを保存してください"
+        })
+        return
+
+    # 日本語カード名をカードIDへ変換
+    name_to_id = {
+        card["name"]: card_id
+        for card_id, card in HEXEVE_CARDS.items()
+    }
+
+    def load_deck(player_id):
+
+        saved = HexeveDeck.query.filter_by(
+            user_id=player_id
+        ).first()
+
+        if not saved:
+            return None
+
+        names = saved.card_names or []
+
+        if len(names) != 10:
+            return None
+
+        ids = []
+
+        for name in names:
+
+            card_id = name_to_id.get(name)
+
+            if not card_id:
+                return None
+
+            ids.append(card_id)
+
+        return ids
+
+    # 重複待機を防止
     if user_id in hexeve_queue:
         return
 
-    hexeve_queue.append(
-        user_id
-    )
+    hexeve_queue.append(user_id)
 
-    print(
-        "QUEUE:",
-        hexeve_queue
-    )
+    print("HEXEVE QUEUE:", hexeve_queue)
 
-    if len(
-        hexeve_queue
-    ) >= 2:
+    if len(hexeve_queue) < 2:
+        emit("hexeve_queue_joined", {
+            "message": "対戦相手を検索中..."
+        })
+        return
 
-        player1 = (
-            hexeve_queue.pop(0)
+    player1 = hexeve_queue.pop(0)
+    player2 = hexeve_queue.pop(0)
+
+    # 両プレイヤーのデッキ取得
+    deck1 = load_deck(player1)
+    deck2 = load_deck(player2)
+
+    if deck1 is None or deck2 is None:
+
+        socketio.emit(
+            "hexeve_match_error",
+            {
+                "message": "デッキが未完成、または未登録カードがあります"
+            }
         )
 
-        player2 = (
-            hexeve_queue.pop(0)
+        return
+
+    try:
+
+        match = create_hexeve_match(
+            player1,
+            player2,
+            deck1,
+            deck2
         )
 
-        match = (
-            create_hexeve_match(
+    except Exception:
 
-                player1,
+        db.session.rollback()
 
-                player2,
-
-                [],
-                []
-
-            )
+        app.logger.exception(
+            "HEXEVE match creation failed"
         )
 
         socketio.emit(
-
-            "match_found",
-
+            "hexeve_match_error",
             {
-
-                "match_id":
-                match.id,
-
-                "player1":
-                player1,
-
-                "player2":
-                player2
-
+                "message": "試合作成に失敗しました"
             }
-
         )
+
+        return
+
+    print(
+        "HEXEVE MATCH CREATED:",
+        match.id
+    )
+
+    socketio.emit(
+        "match_found",
+        {
+            "match_id": match.id,
+            "player1": player1,
+            "player2": player2
+        }
+    )
+
 
 
 
@@ -11058,7 +11122,7 @@ def hexeve_cards():
         },
 
 {
-    "name":"領土突破",
+    "name":"雷撃突破",
     "file":"raigekitoppa.png"
 },
 
@@ -11180,7 +11244,7 @@ def hexeve_deck():
         {"name":"ダークネス","file":"darkness.png"},
         {"name":"ウィンドカッター","file":"windcutter.png"},
         {"name":"アーマーブレイク","file":"armor_break.png"},
-        {"name":"領土突破","file":"raigekitoppa.png"},
+        {"name":"雷撃突破","file":"raigekitoppa.png"},
         {"name":"領土奪取","file":"ryoudodassyu.png"},
         {"name":"バリケード","file":"barike-do.png"},
         {"name":"氷の壁","file":"koorinokabe.png"},
