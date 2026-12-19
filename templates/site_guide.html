@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>恋ゲーム | ゲームと交流を楽しめるオンラインサービス</title>
+    <meta name="description" content="恋ゲームは、五目並べ、マップあてゲーム、スピードゲーム、HEXEVEなど、多彩なゲームとカードスワイプによる交流を楽しめるオンラインサービスです。">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: #101827;
+            color: #f8fafc;
+            line-height: 1.8;
+        }
+
+        header {
+            text-align: center;
+            padding: 65px 20px;
+            background: linear-gradient(135deg, #172554, #581c87);
+        }
+
+        header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 18px;
+            color: #e2e8f0;
+        }
+
+        main {
+            max-width: 1050px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        section {
+            margin-bottom: 55px;
+        }
+
+        h2 {
+            color: #c4b5fd;
+            border-bottom: 1px solid #475569;
+            padding-bottom: 12px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 25px;
+        }
+
+        .card h3 {
+            color: #93c5fd;
+            margin-top: 0;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 13px 25px;
+            margin: 10px;
+            background: #7c3aed;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .button:hover {
+            background: #6d28d9;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        footer {
+            background: #020617;
+            padding: 25px;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        a {
+            color: #c4b5fd;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 32px;
+            }
+
+            header {
+                padding: 45px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>恋ゲーム</h1>
+    <p>ゲームで遊ぶ。人とつながる。新しい楽しさを見つける。</p>
+    <p>
+        多彩なオンラインゲームと交流機能を楽しめる
+        ゲームコミュニティサービス
+    </p>
+</header>
+
+<main>
+
+    <section>
+        <h2>恋ゲームとは？</h2>
+
+        <p>
+            恋ゲームは、さまざまなゲームを楽しみながら、
+            ユーザー同士の交流もできるオンラインサービスです。
+        </p>
+
+        <p>
+            五目並べ、マップあてゲーム、スピードゲーム、
+            オリジナル戦略ゲーム「HEXEVE」など、
+            異なるジャンルのゲームを用意しています。
+        </p>
+
+        <p>
+            また、カードスワイプ機能やチャット機能など、
+            ゲーム以外のコミュニケーション機能も備えています。
+        </p>
+    </section>
+
+    <section>
+        <h2>遊べるゲームの紹介</h2>
+
+        <div class="grid">
+
+            <article class="card">
+                <h3>五目並べ</h3>
+                <p>
+                    縦・横・斜めのいずれかに
+                    自分の石を5つ並べることを目指す
+                    定番の戦略ゲームです。
+                </p>
+                <p>
+                    ルールはシンプルですが、
+                    相手の動きを予測しながら
+                    石を置く戦略性が魅力です。
+                </p>
+            </article>
+
+            <article class="card">
+                <h3>マップあてゲーム</h3>
+                <p>
+                    地図に関する知識や観察力を使って
+                    答えを考えるゲームです。
+                </p>
+                <p>
+                    地理に詳しい人はもちろん、
+                    新しい場所について知りたい人も
+                    楽しめるゲームを目指しています。
+                </p>
+            </article>
+
+            <article class="card">
+                <h3>スピードゲーム</h3>
+                <p>
+                    素早い判断力や反応が重要になる
+                    スピード感のあるゲームです。
+                </p>
+                <p>
+                    瞬時に状況を判断しながら、
+                    集中力を発揮してプレイする楽しさがあります。
+                </p>
+            </article>
+
+            <article class="card">
+                <h3>HEXEVE</h3>
+                <p>
+                    HEXEVEは、六角形のマスで構成された
+                    戦場を舞台にしたオリジナル戦略ゲームです。
+                </p>
+                <p>
+                    キャラクターの移動や攻撃、
+                    カードの活用などを考えながら
+                    勝利を目指します。
+                </p>
+                <p>
+                    デッキの構成や戦場での判断が
+                    対戦の展開を左右します。
+                </p>
+            </article>
+
+        </div>
+    </section>
+
+    <section>
+        <h2>カードスワイプ機能</h2>
+
+        <p>
+            恋ゲームには、ユーザーのプロフィールを
+            カード形式で確認できるスワイプ機能があります。
+        </p>
+
+        <p>
+            気になるユーザーのプロフィールを確認しながら、
+            自分と趣味や興味が合う相手を探すことができます。
+        </p>
+
+        <p>
+            ゲームの好みや自己紹介などを参考に、
+            新しい交流のきっかけを見つけられることが特徴です。
+        </p>
+    </section>
+
+    <section>
+        <h2>ユーザー同士のコミュニケーション</h2>
+
+        <div class="grid">
+
+            <article class="card">
+                <h3>プロフィール</h3>
+                <p>
+                    自己紹介や好きなゲームなどを設定し、
+                    自分のことを他のユーザーに伝えられます。
+                </p>
+            </article>
+
+            <article class="card">
+                <h3>チャット</h3>
+                <p>
+                    ユーザー同士でメッセージをやり取りし、
+                    ゲームの話題などを通じて交流できます。
+                </p>
+            </article>
+
+            <article class="card">
+                <h3>ゲームを通じた交流</h3>
+                <p>
+                    ゲームを共通の話題として、
+                    他のユーザーと交流するきっかけを作れます。
+                </p>
+            </article>
+
+        </div>
+    </section>
+
+    <section>
+        <h2>恋ゲームの特徴</h2>
+
+        <ul>
+            <li>複数のジャンルのゲームを楽しめる</li>
+            <li>戦略ゲームや知識を使うゲームなどを用意</li>
+            <li>カードスワイプでユーザーを探せる</li>
+            <li>プロフィールで好きなゲームを紹介できる</li>
+            <li>チャットを通じて交流できる</li>
+            <li>ゲームとコミュニケーションを一つのサービスで楽しめる</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>利用方法</h2>
+
+        <ol>
+            <li>新規登録ページからアカウントを作成します。</li>
+            <li>プロフィールを設定します。</li>
+            <li>好きなゲームを選んで楽しみます。</li>
+            <li>カードスワイプなどで他のユーザーを探します。</li>
+            <li>チャットやゲームを通じて交流します。</li>
+        </ol>
+
+        <p>
+            ゲームプレイやユーザー同士の交流機能を利用するには、
+            ログインが必要です。
+        </p>
+    </section>
+
+    <section class="center">
+        <h2>恋ゲームを始めよう</h2>
+
+        <p>
+            さまざまなゲームと交流機能を通じて、
+            自分に合った楽しみ方を見つけてください。
+        </p>
+
+        <a class="button" href="{{ url_for('login_page') }}">
+            ログイン
+        </a>
+
+        <a class="button" href="{{ url_for('register_page') }}">
+            新規登録
+        </a>
+    </section>
+
+</main>
+
+<footer>
+    <p>恋ゲーム | オンラインゲーム・交流サービス</p>
+
+    <p>
+        <a href="{{ url_for('top') }}">
+            トップページに戻る
+        </a>
+    </p>
+</footer>
+
+</body>
+</html>
