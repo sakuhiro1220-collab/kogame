@@ -444,14 +444,13 @@ box-shadow:
 
 }
 
-.card-image{
-
-width:100%;
-
-height:120px;
-
-object-fit:cover;
-
+.card img,
+.card-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
 }
 
 .card-body{
@@ -791,6 +790,62 @@ document.createElement(
 "div"
 );
 
+hex.dataset.x = x;
+hex.dataset.y = y;
+
+hex.addEventListener("click", async function() {
+
+    if (!selectedCard) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "/api/hexeve/summon",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    match_id: state.match_id,
+                    card_id: selectedCard.id,
+                    x: x,
+                    y: y
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (result.success) {
+
+            selectedCard = null;
+
+            location.reload();
+
+        } else {
+
+            alert(
+                result.message ||
+                "このマスには召喚できません"
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("召喚通信エラー");
+
+    }
+
+});
+
 hex.className =
 "hex";
 
@@ -1093,66 +1148,56 @@ hex.dataset.y = y;
 
 document
 
-.getElementById(
-"end-turn-btn"
-)
-
-.addEventListener(
-
-"click",
-
-async function(){
-
-try{
-
-const response =
-
-await fetch(
-
-"/api/hexeve/end_turn",
-
-{
-
-method:"POST",
-
-headers:{
-
-"Content-Type":
-
-"application/json"
-
-},
-
-body:
-
-JSON.stringify({
-
-match_id:
-state.match_id
-
-})
-
-}
-
+const endTurnButton = document.getElementById(
+    "end-turn-btn"
 );
 
-console.log(
+endTurnButton.addEventListener(
+    "click",
+    async function() {
 
-await response.json()
+        console.log("END TURN CLICKED");
 
-);
+        try {
 
-}
-catch(error){
+            const response = await fetch(
+                "/api/hexeve/end_turn",
+                {
+                    method: "POST",
 
-console.error(
-error
-);
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
 
-}
+                    body: JSON.stringify({
+                        match_id: state.match_id
+                    })
+                }
+            );
 
-}
+            const result = await response.json();
 
+            if (!response.ok || !result.success) {
+
+                alert(
+                    result.message ||
+                    "ターン終了に失敗しました"
+                );
+
+                return;
+            }
+
+            location.reload();
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("通信エラー");
+
+        }
+
+    }
 );
 
 const socket = io();
