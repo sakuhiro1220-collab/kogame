@@ -576,6 +576,92 @@ linear-gradient(
     flex-shrink:0;
 }
 
+.battle-unit {
+    width: 85%;
+    height: 85%;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 2px;
+}
+
+.battle-unit-image {
+    width: 55%;
+    height: 55%;
+
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+.battle-unit-name {
+    font-size: 10px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.battle-unit-hp {
+    font-size: 11px;
+    font-weight: 900;
+
+    color: #ffffff;
+    background: #162638;
+
+    border-radius: 5px;
+    padding: 2px 5px;
+}
+
+@media(max-width:768px) {
+
+    .battle-unit-name {
+        font-size: 8px;
+    }
+
+    .battle-unit-hp {
+        font-size: 8px;
+    }
+
+}
+
+.turn-status {
+
+    padding: 12px 24px;
+
+    border-radius: 12px;
+
+    font-size: 18px;
+    font-weight: 900;
+
+    text-align: center;
+
+    color: white;
+}
+
+.turn-status.my-turn {
+
+    background: linear-gradient(
+        135deg,
+        #2474d6,
+        #42b4ff
+    );
+
+    box-shadow:
+        0 0 20px rgba(66,180,255,.35);
+}
+
+.turn-status.enemy-turn {
+
+    background: linear-gradient(
+        135deg,
+        #9b3030,
+        #df5656
+    );
+
+}
+
 </style>
 
 </head>
@@ -585,6 +671,11 @@ linear-gradient(
 <div id="game-wrapper">
 
     <header id="top-bar">
+
+
+        <div id="turn-status" class="turn-status">
+    ターン確認中...
+</div>
 
         <div class="stat-card">
 
@@ -864,20 +955,17 @@ hex.classList.add(
 }
 else{
 
-if(
-y <= 1
-){
+if (tile.territory === "neutral") {
 
-hex.classList.add(
-"player-territory"
-);
+    hex.classList.add("neutral-territory");
 
-}
-else{
+} else if (tile.territory === state.viewer_id) {
 
-hex.classList.add(
-"enemy-territory"
-);
+    hex.classList.add("player-territory");
+
+} else {
+
+    hex.classList.add("enemy-territory");
 
 }
 
@@ -903,25 +991,32 @@ x,
 y
 );
 
-if(unit)
-{
+if (unit) {
 
-hex.innerHTML =
+    const image = unit.image ||
+        `${unit.card_id}.png`;
 
-`
-<div
-class="unit-marker">
+    hex.innerHTML = `
+        <div class="battle-unit">
 
-⚔️
+            <img
+                src="/static/hexevecards/${image}"
+                alt=""
+                class="battle-unit-image"
+            >
 
-<br>
+            <div class="battle-unit-name">
+                ${unit.name}
+            </div>
 
-${unit.hp}
+            <div class="battle-unit-hp">
+                HP ${unit.hp}
+            </div>
 
-</div>
-`;
-
+        </div>
+    `;
 }
+
 
 row.appendChild(
 hex
@@ -1295,6 +1390,34 @@ if(endTurnBtn){
     );
 
 }
+
+function updateTurnStatus() {
+
+    const status = document.getElementById(
+        "turn-status"
+    );
+
+    if (state.current_player === state.viewer_id) {
+
+        status.textContent =
+            "⚔️ あなたのターン";
+
+        status.className =
+            "turn-status my-turn";
+
+    } else {
+
+        status.textContent =
+            "⏳ 相手のターン";
+
+        status.className =
+            "turn-status enemy-turn";
+
+    }
+
+}
+
+updateTurnStatus();
 
 
 </script>

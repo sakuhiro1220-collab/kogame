@@ -28,6 +28,9 @@ from datetime import date, datetime, timedelta
 
 from flask_socketio import SocketIO, join_room, emit
 
+
+from sqlalchemy.orm.attributes import flag_modified
+
 from werkzeug.security import generate_password_hash, check_password_hash
 FREE_SWIPE_LIMIT = 5
 SWIPE_UNLOCK_COST = 50
@@ -3765,7 +3768,11 @@ def get_match_state(
     match.winner_id,
 
     "status":
-    match.status
+    match.status,
+
+    "viewer_id": player_id,
+    "player1_id": match.player1_id,
+    "player2_id": match.player2_id,
 
 }
 
@@ -3878,11 +3885,29 @@ def api_hexeve_summon():
 
     if success:
 
-        db.session.commit()
+        flag_modified(
+        match,
+        "board_state"
+    )
 
-        emit_match_update(
-            match
-        )
+        flag_modified(
+        match,
+        "unit_state"
+    )
+
+        flag_modified(
+        match,
+        "player1_hand"
+    )
+
+        flag_modified(
+        match,
+        "player2_hand"
+    )
+
+    db.session.commit()
+
+    emit_match_update(match)
 
     return jsonify({
 
@@ -3954,11 +3979,19 @@ def api_hexeve_move():
 
     if moved:
 
-        db.session.commit()
+        flag_modified(
+        match,
+        "board_state"
+    )
 
-        emit_match_update(
-            match
-        )
+        flag_modified(
+        match,
+        "unit_state"
+    )
+
+    db.session.commit()
+
+    emit_match_update(match)
 
     return jsonify({
 
@@ -3985,6 +4018,36 @@ def api_hexeve_end_turn():
     winner = end_turn(
         match
     )
+
+    flag_modified(
+    match,
+    "player1_hand"
+)
+
+    flag_modified(
+    match,
+    "player2_hand"
+)
+
+    flag_modified(
+    match,
+    "player1_deck"
+)
+
+    flag_modified(
+    match,
+    "player2_deck"
+)
+
+    flag_modified(
+    match,
+    "unit_state"
+)
+
+    flag_modified(
+    match,
+    "board_state"
+)
 
     db.session.commit()
 
@@ -5863,7 +5926,7 @@ def chat_room(partner):
             )
 
             db.session.add(new_message)
-            current_user.coins -= 30
+            current_user.coins -= 0
             db.session.commit()
             
             socketio.emit(
@@ -5960,14 +6023,14 @@ def chat_send():
             "error": "相手が存在しません"
         }), 404
 
-    if (user.coins or 0) < 30:
+    if (user.coins or 0) < 0:
         return jsonify({
             "error": "コイン不足（30必要）"
         }), 403
 
     try:
 
-        user.coins -= 30
+        user.coins -= 0
 
         db.session.commit()
 
