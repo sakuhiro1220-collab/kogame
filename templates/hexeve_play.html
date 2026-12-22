@@ -662,6 +662,19 @@ linear-gradient(
 
 }
 
+.structure-marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+}
+
+.structure-marker small {
+    font-size: 10px;
+    color: white;
+}
+
 </style>
 
 </head>
@@ -892,8 +905,19 @@ hex.addEventListener("click", async function() {
 
     try {
 
+        const category = selectedCard.category;
+
+let apiUrl = "/api/hexeve/summon";
+
+if (
+    category === "structure" ||
+    category === "trap"
+) {
+    apiUrl = "/api/hexeve/place_object";
+}
+
         const response = await fetch(
-            "/api/hexeve/summon",
+            apiUrl,
             {
                 method: "POST",
 
@@ -982,6 +1006,35 @@ hex.classList.add(
 hex.innerHTML =
 "🏰";
 
+}
+
+if (tile.structure) {
+
+    const structure = tile.structure;
+
+    const icons = {
+        stone_set: "🪨",
+        barricade: "🛡️",
+        ice_wall: "🧊",
+        forest_wall: "🌲",
+        fire_wall: "🔥"
+    };
+
+    const icon = icons[structure.card_id] || "🏰";
+
+    hex.innerHTML = `
+        <div class="structure-marker">
+            <div>${icon}</div>
+            <small>HP ${structure.hp ?? "-"}</small>
+        </div>
+    `;
+}
+
+if (
+    tile.trap &&
+    tile.trap.owner === state.viewer_id
+) {
+    hex.innerHTML = "⚠️";
 }
 
 const unit =

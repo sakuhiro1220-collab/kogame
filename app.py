@@ -2140,45 +2140,26 @@ def get_tile(
 
     return board[y][x]
 
-def can_summon_unit(
-    board,
-    owner,
-    x,
-    y
-):
+def can_summon_unit(board, owner, x, y):
 
-    tile = get_tile(
-        board,
-        x,
-        y
-    )
-
-    # 既に埋まっている
-    if tile["unit"]:
-
+    if not isinstance(x, int) or not isinstance(y, int):
         return False
 
-    neighbors = get_hex_neighbors(
-        x,
-        y
-    )
+    if not (0 <= x < 7 and 0 <= y < 7):
+        return False
 
-    for nx, ny in neighbors:
+    tile = board[y][x]
 
-        neighbor_tile = get_tile(
-            board,
-            nx,
-            ny
-        )
+    # すでにユニットがいる
+    if tile.get("unit") is not None:
+        return False
 
-        if (
-            neighbor_tile[
-                "territory"
-            ]
-            ==
-            owner
-        ):
+    # 自分の領地に隣接しているか
+    for nx, ny in get_hex_neighbors(x, y):
 
+        neighbor = board[ny][nx]
+
+        if neighbor.get("territory") == owner:
             return True
 
     return False
@@ -2356,139 +2337,330 @@ def hex_distance(
 
     )
 
-def can_move_to(
-    unit,
-    board,
-    x,
-    y
-):
+def can_move_to(unit, board, x, y):
 
-    if not unit[
-        "can_move"
-    ]:
+    if not unit.get("can_move", False):
         return False
 
-    card = HEXEVE_CARDS[
-        unit["card_id"]
-    ]
+    if type(x) is not int or type(y) is not int:
+        return False
 
-    move_range = card[
-        "move"
-    ]
+    if not (0 <= x < 7 and 0 <= y < 7):
+        return False
+
+    card = HEXEVE_CARDS.get(unit["card_id"])
+
+    if not card:
+        return False
+
+    if unit.get("freeze_turns", 0) > 0:
+        return False
+
+    if unit.get("time_stop_turns", 0) > 0:
+        return False
 
     distance = hex_distance(
-
         unit["x"],
         unit["y"],
-
         x,
         y
     )
 
-    if distance > move_range:
-
+    if distance == 0:
         return False
 
-    tile = board[y][x]
-
-    if tile["unit"]:
-
+    if distance > card.get("move", 1):
         return False
 
-    return True
+    target = board[y][x]
 
-def move_unit(
-    unit,
-    board,
-    x,
-    y
-):
+    # 移動先にユニットがいる
+    if target.get("unit") is not None:
+        return False
 
-    if not can_move_to(
-        unit,
-        board,
-        x,
-        y
-    ):
+    # 飛行ユニットか確認
+    flying = card.get("flying", False)
+
+    # 通常ユニットは障害物へ移動できない
+    if target.get("structure") is not None:
+        return False
+
+    # 飛行ユニットは途中の障害物を越えられる
+    if flying:
+        return True
+
+    # 通常ユニットは障害物を避けて移動
+    from collections import deque
+
+    start = (unit["x"], unit["y"])
+    goal = (x, y)
+
+    queue = deque([
+        (start[0], start[1], 0)
+    ])
+
+    visited = {start}
+
+    while queue:
+
+        cx, cy, steps = queue.popleft()
+
+        if (cx, cy) == goal:
+            return True
+
+        if steps >= card.get("move", 1):
+            continue
+
+        for nx, ny in get_hex_neighbors(cx, cy):
+
+            if (nx, ny) in visited:
+                continue
+
+            tile = board[ny][nx]
+
+            if tile.get("unit") is not None:
+                continue
+
+            if tile.get("structure") is not None:
+                continue
+
+            visited.add((nx, ny))
+
+            queue.append(
+                (nx, ny, steps + 1)
+            )
+
+    return False
+
+def move_unit(unit, board, x, y):
+
+    if not can_move_to(unit, board, x, y):
         return False
 
     old_x = unit["x"]
     old_y = unit["y"]
 
-    board[
-        old_y
-    ][
-        old_x
-    ][
-        "unit"
-    ] = None
+    # 元のマスからユニットを除去
+    board[old_y][old_x]["unit"] = None
 
+    # 新しい位置へ移動
     unit["x"] = x
     unit["y"] = y
 
-    board[
-        y
-    ][
-        x
-    ][
-        "unit"
-    ] = unit
+    board[y][x]["unit"] = unit
 
+    # 領土獲得
     capture_tile(
-
         board,
-
         unit["owner"],
-
         x,
         y
     )
 
-    unit[
-        "can_move"
-    ] = False
+    # 移動権消費
+    unit["can_move"] = False
+
+    tile = board[y][x]
+
+    # ==================================
+    # トラップ発動
+    # ==================================
+
+    trap = tile.get("trap")
+
+    if trap and trap.get("owner") != unit["owner"]:
+
+        damage = trap.get("damage", 25)
+
+        unit["hp"] = max(
+            0,
+            unit["hp"] - damage
+        )
+
+        unit["can_move"] = False
+
+        # 発動後に罠を削除
+        tile["trap"] = None
+
+        # 氷の壁に接触した場合
+        hexeve_check_ice_wall(
+    board,
+    unit
+)
+
+# 炎の壁を踏んだ場合
+        hexeve_check_fire_wall(
+    board,
+    unit
+)
+
+    # ==================================
+    # 炎の壁
+    # ==================================
+
+    structure = tile.get("structure")
+
+    if (
+        structure
+        and structure.get("card_id") == "fire_wall"
+        and structure.get("owner") != unit["owner"]
+    ):
+
+        unit["hp"] = max(
+            0,
+            unit["hp"] - HEXEVE_CARDS["fire_wall"]["damage"]
+        )
 
     return True
 
-def end_turn(
-    match
-):
+# ==========================================
+# HEXEVE STRUCTURE SYSTEM
+# ==========================================
 
-    winner = (
-        process_end_of_turn(
-            match
-        )
+def hexeve_blocks_movement(structure):
+
+    if not structure:
+        return False
+
+    return structure.get("card_id") in {
+        "stone_set",
+        "barricade",
+        "ice_wall",
+        "forest_wall"
+    }
+
+
+def hexeve_damage_structure(board, x, y, damage):
+
+    if not (0 <= x < 7 and 0 <= y < 7):
+        return False
+
+    tile = board[y][x]
+    structure = tile.get("structure")
+
+    if not structure:
+        return False
+
+    hp = structure.get("hp")
+
+    if hp is None:
+        return False
+
+    structure["hp"] = max(
+        0,
+        hp - max(0, damage)
     )
 
-    if winner:
+    if structure["hp"] == 0:
+        tile["structure"] = None
 
-        return winner
+    return True
 
-    if (
-        match.current_player
-        ==
-        match.player1_id
-    ):
+def hexeve_check_ice_wall(board, unit):
 
-        match.current_player = (
-            match.player2_id
+    x = unit["x"]
+    y = unit["y"]
+
+    for nx, ny in get_hex_neighbors(x, y):
+
+        structure = board[ny][nx].get("structure")
+
+        if not structure:
+            continue
+
+        if structure.get("card_id") != "ice_wall":
+            continue
+
+        if structure.get("owner") == unit["owner"]:
+            continue
+
+        unit["freeze_turns"] = max(
+            unit.get("freeze_turns", 0),
+            1
         )
+
+        unit["can_move"] = False
+
+        return True
+
+    return False
+
+def hexeve_check_fire_wall(board, unit):
+
+    tile = board[unit["y"]][unit["x"]]
+
+    structure = tile.get("structure")
+
+    if not structure:
+        return False
+
+    if structure.get("card_id") != "fire_wall":
+        return False
+
+    if structure.get("owner") == unit["owner"]:
+        return False
+
+    damage = HEXEVE_CARDS["fire_wall"]["damage"]
+
+    unit["hp"] = max(
+        0,
+        unit["hp"] - damage
+    )
+
+    return True
+
+
+# ==========================================
+# HEXEVE END TURN
+# ==========================================
+
+def end_turn(match):
+
+    if match.status != "active":
+        return match.winner_id
+
+    # 現在のプレイヤー
+    current_player = match.current_player
+
+    if current_player not in (
+        match.player1_id,
+        match.player2_id
+    ):
+        raise ValueError("現在のプレイヤーが不正です")
+
+    # ターン終了時の戦闘・死亡処理
+    units = match.unit_state
+    board = match.board_state
+
+    resolve_auto_battles(units)
+
+    remove_dead_units(units, board)
+
+    # 旗の制圧判定
+    update_flag_control(match)
+
+    # 次のプレイヤーへ
+    if current_player == match.player1_id:
+
+        match.current_player = match.player2_id
 
     else:
 
-        match.current_player = (
-            match.player1_id
-        )
-
+        match.current_player = match.player1_id
         match.turn += 1
 
-    start_turn(
-        match
-    )
+    # 制限ターン終了時の勝敗判定
+    if match.turn > HEXEVE_CONFIG["max_turns"]:
 
-    finish_match(
-        match
-    )
+        winner = check_winner(match)
+
+        match.winner_id = winner
+        match.status = "finished"
+
+        return winner
+
+    # 次のプレイヤーのターン開始
+    start_turn(match)
 
     return None
 
@@ -2675,80 +2847,208 @@ def create_unit(
         "revived": False
     }
 
-def summon_unit(
-    match,
-    owner,
-    card_id,
-    x,
-    y
-):
+def summon_unit(match, owner, card_id, x, y):
 
-    board = match.board_state
-
-    units = match.unit_state
-
-    if not can_summon_unit(
-        board,
-        owner,
-        x,
-        y
-    ):
+    # 試合参加者以外は操作できない
+    if owner not in (match.player1_id, match.player2_id):
         return False
 
-    card = HEXEVE_CARDS[
-        card_id
-    ]
+    # 自分のターンだけ召喚可能
+    if match.current_player != owner:
+        return False
 
+    if match.status != "active":
+        return False
+
+    # カード確認
+    card = HEXEVE_CARDS.get(card_id)
+
+    if not card:
+        return False
+
+    # ユニット以外は別処理
+    if card.get("category") != "unit":
+        return False
+
+    # 手札とコストを取得
     if owner == match.player1_id:
-        if match.player1_energy < card["cost"]:
-            return False
 
-        match.player1_energy -= card["cost"]
-        remove_card_from_hand(
-            match.player1_hand,
-            card_id
-        )
+        hand = match.player1_hand
+        energy = match.player1_energy
+
     else:
-        if match.player2_energy < card["cost"]:
-            return False
 
-        match.player2_energy -= card["cost"]
-        remove_card_from_hand(
-            match.player2_hand,
-            card_id
-        )
-        
+        hand = match.player2_hand
+        energy = match.player2_energy
 
-    
+    # 手札に存在するか
+    if card_id not in hand:
+        return False
 
+    # コスト不足
+    if energy < card["cost"]:
+        return False
+
+    board = match.board_state
+    units = match.unit_state
+
+    # 召喚範囲確認
+    if not can_summon_unit(board, owner, x, y):
+        return False
+
+    # ユニット生成
     unit = create_unit(
-
         card_id,
-
         owner,
-
         x,
         y,
-
         match.turn
-
     )
 
+    # 盤面に配置
     units.append(unit)
 
-    board[y][x][
-        "unit"
-    ] = unit
+    board[y][x]["unit"] = unit
 
-    capture_tile(
-        board,
-        owner,
-        x,
-        y
-    )
+    # 領土獲得
+    capture_tile(board, owner, x, y)
+
+    # 手札消費
+    hand.remove(card_id)
+
+    # コスト消費
+    if owner == match.player1_id:
+
+        match.player1_energy -= card["cost"]
+
+    else:
+
+        match.player2_energy -= card["cost"]
 
     match.board_state = board
     match.unit_state = units
+
+    return True
+
+# ==========================================
+# HEXEVE OBJECT PLACEMENT
+# ==========================================
+
+def place_hexeve_object(match, owner, card_id, x, y):
+
+    if match.status != "active":
+        return False
+
+    if owner not in (match.player1_id, match.player2_id):
+        return False
+
+    if match.current_player != owner:
+        return False
+
+    if type(x) is not int or type(y) is not int:
+        return False
+
+    if not (0 <= x < 7 and 0 <= y < 7):
+        return False
+
+    card = HEXEVE_CARDS.get(card_id)
+
+    if not card:
+        return False
+
+    category = card.get("category")
+
+    if category not in ("structure", "trap"):
+        return False
+
+    if owner == match.player1_id:
+        hand = match.player1_hand
+        energy = match.player1_energy
+    else:
+        hand = match.player2_hand
+        energy = match.player2_energy
+
+    if card_id not in hand:
+        return False
+
+    if energy < card["cost"]:
+        return False
+
+    board = match.board_state
+
+    # 森の壁だけ横3マス
+    if card_id == "forest_wall":
+        positions = [
+            (x - 1, y),
+            (x, y),
+            (x + 1, y)
+        ]
+    else:
+        positions = [(x, y)]
+
+    # 全マスを設置前に検証
+    for px, py in positions:
+
+        if not (0 <= px < 7 and 0 <= py < 7):
+            return False
+
+        tile = board[py][px]
+
+        if tile.get("unit") is not None:
+            return False
+
+        if tile.get("structure") is not None:
+            return False
+
+        if tile.get("trap") is not None:
+            return False
+
+        # 自領地または自領地に隣接
+        if tile["territory"] != owner:
+
+            if not can_summon_unit(
+                board, owner, px, py
+            ):
+                return False
+
+    # 検証成功後に設置
+    for px, py in positions:
+
+        tile = board[py][px]
+
+        if category == "structure":
+
+            tile["structure"] = {
+                "card_id": card_id,
+                "owner": owner,
+                "hp": card.get(
+                    "wall_hp",
+                    card.get("hp", 50)
+                ),
+                "duration": card.get("duration")
+            }
+
+        else:
+
+            tile["trap"] = {
+                "card_id": card_id,
+                "owner": owner,
+                "damage": card.get(
+                    "trap_damage", 25
+                ),
+                "hidden": True
+            }
+
+    # 手札を1枚消費
+    hand.remove(card_id)
+
+    # コスト消費
+    if owner == match.player1_id:
+        match.player1_energy -= card["cost"]
+    else:
+        match.player2_energy -= card["cost"]
+
+    match.board_state = board
 
     return True
 
@@ -2797,61 +3097,72 @@ def refresh_units(
 
 
 
-def start_turn(
-    match
-):
+def start_turn(match):
 
-    if (
-        match.current_player
-        ==
-        match.player1_id
-    ):
+    current_player = match.current_player
 
-        draw_card(
-            match.player1_hand,
-            match.player1_deck
-        )
+    if current_player == match.player1_id:
+
+        hand = match.player1_hand
+        deck = match.player1_deck
 
         match.player1_energy = min(
-
             match.player1_energy + 1,
+            HEXEVE_CONFIG["max_energy"]
+        )
 
-            HEXEVE_CONFIG[
-                "max_energy"
-            ]
+    elif current_player == match.player2_id:
 
+        hand = match.player2_hand
+        deck = match.player2_deck
+
+        match.player2_energy = min(
+            match.player2_energy + 1,
+            HEXEVE_CONFIG["max_energy"]
         )
 
     else:
+        return
 
-        draw_card(
-            match.player2_hand,
-            match.player2_deck
-        )
+    # 毎ターン1枚ドロー
+    draw_card(hand, deck)
 
-        match.player2_energy = min(
+    # 現在プレイヤーのユニットのみ更新
+    for unit in match.unit_state:
 
-            match.player2_energy + 1,
+        if unit["owner"] != current_player:
+            continue
 
-            HEXEVE_CONFIG[
-                "max_energy"
-            ]
+        # 召喚酔い
+        if unit.get("summoned_turn", 0) >= match.turn:
 
-        )
+            unit["can_move"] = False
+            unit["can_attack"] = False
 
-    refresh_units(
+            continue
 
-        match.unit_state,
+        # 凍結
+        if unit.get("freeze_turns", 0) > 0:
 
-        match.turn
+            unit["freeze_turns"] -= 1
 
-    )
+            unit["can_move"] = False
+            unit["can_attack"] = True
 
-    update_frozen_units(
+            continue
 
-        match.unit_state
+        # 時間停止
+        if unit.get("time_stop_turns", 0) > 0:
 
-    )
+            unit["time_stop_turns"] -= 1
+
+            unit["can_move"] = False
+            unit["can_attack"] = False
+
+            continue
+
+        unit["can_move"] = True
+        unit["can_attack"] = True
 
 def damage_unit(
     target,
@@ -2974,6 +3285,8 @@ def cast_meteor(
                 120
             )
 
+    
+
 def count_player_units(
     units,
     owner
@@ -3018,78 +3331,39 @@ def count_territory(
 
 
 
-def check_winner(
-    match
-):
+def check_winner(match):
 
-    units = match.unit_state
+    # すでに終了している試合
+    if match.status == "finished":
+        return match.winner_id
+
+    # 15ラウンド終了までは勝敗を決めない
+    if match.turn <= HEXEVE_CONFIG["max_turns"]:
+        return None
 
     board = match.board_state
 
-    p1_units = count_player_units(
-
-        units,
-
+    p1_territory = count_territory(
+        board,
         match.player1_id
-
     )
 
-    p2_units = count_player_units(
-
-        units,
-
+    p2_territory = count_territory(
+        board,
         match.player2_id
-
     )
 
-    # 全滅
-
-    if p1_units == 0:
-
-        return match.player2_id
-
-    if p2_units == 0:
-
+    if p1_territory > p2_territory:
         return match.player1_id
 
-    # ターン終了
+    if p2_territory > p1_territory:
+        return match.player2_id
 
-    if (
-
-        match.turn
-        >=
-        HEXEVE_CONFIG[
-            "max_turns"
-        ]
-
-    ):
-
-        p1_territory = count_territory(
-
-            board,
-
-            match.player1_id
-
-        )
-
-        p2_territory = count_territory(
-
-            board,
-
-            match.player2_id
-
-        )
-
-        if p1_territory > p2_territory:
-
-            return match.player1_id
-
-        if p2_territory > p1_territory:
-
-            return match.player2_id
-
+    # 領土数が同じ場合は制圧済みの旗で判定
+    if has_flag_control(match):
         return match.flag_owner
 
+    # 旗も未制圧なら引き分け
     return None
 
 def finish_match(
@@ -3149,29 +3423,30 @@ HEXEVE_THEME = {
     "ancient_kingdom"
 }
 
-def update_flag_control(
-    match
-):
+def update_flag_control(match):
 
-    units = match.unit_state
+    flag_x = HEXEVE_CONFIG["flag_x"]
+    flag_y = HEXEVE_CONFIG["flag_y"]
 
     flag_unit = None
 
-    for unit in units:
+    for unit in match.unit_state:
 
         if (
-            unit["x"] == 3 and
-            unit["y"] == 3
+            unit["x"] == flag_x
+            and unit["y"] == flag_y
+            and unit["hp"] > 0
         ):
-
             flag_unit = unit
             break
 
-    if not flag_unit:
+    # 誰も旗にいない
+    if flag_unit is None:
 
-        match.flag_owner = None
-
-        match.flag_turns = 0
+        # 未制圧の進行状況だけリセット
+        if match.flag_turns < 2:
+            match.flag_turns = 0
+            match.flag_owner = None
 
         return
 
@@ -3184,8 +3459,12 @@ def update_flag_control(
     else:
 
         match.flag_owner = owner
-
         match.flag_turns = 1
+
+    match.flag_turns = min(
+        match.flag_turns,
+        HEXEVE_CONFIG["flag_capture_turns"]
+    )
 
 def has_flag_control(
     match
@@ -3495,35 +3774,29 @@ HEXEVE_THEME = {
     "#FFD700"
 }
 
-def build_hand_data(
-    hand
-):
+def build_hand_data(hand):
 
     cards = []
 
     for card_id in hand:
 
-        card = HEXEVE_CARDS[
-            card_id
-        ]
+        card = HEXEVE_CARDS.get(card_id)
+
+        if not card:
+            continue
 
         cards.append({
-
-            "id":
-            card_id,
-
-            "name":
-            card["name"],
-
-            "cost":
-            card["cost"],
-
-            "image":
-            card.get(
+            "id": card_id,
+            "name": card["name"],
+            "cost": card["cost"],
+            "category": card.get("category"),
+            "image": card.get(
                 "image",
                 f"{card_id}.png"
+            ),
+            "description": card.get(
+                "description", ""
             )
-
         })
 
     return cards
@@ -3676,9 +3949,7 @@ def get_player_state(
 
     }
 
-def build_board_state(
-    match
-):
+def build_board_state(match, viewer_id):
 
     board_data = []
 
@@ -3688,31 +3959,29 @@ def build_board_state(
 
         for tile in row:
 
+            trap = tile.get("trap")
+
+            # 相手の隠し罠は非公開
+            if (
+                trap is not None
+                and trap.get("owner") != viewer_id
+            ):
+                trap = None
+
             row_data.append({
-
-                "x":
-                tile["x"],
-
-                "y":
-                tile["y"],
-
-                "territory":
-                tile["territory"],
-
-                "flag":
-                tile["flag"],
-
-                "has_unit":
-                tile["unit"]
-                is not None
-
+                "x": tile["x"],
+                "y": tile["y"],
+                "territory": tile["territory"],
+                "flag": tile["flag"],
+                "has_unit": tile.get("unit") is not None,
+                "structure": tile.get("structure"),
+                "trap": trap
             })
 
-        board_data.append(
-            row_data
-        )
+        board_data.append(row_data)
 
     return board_data
+
 
 def get_match_state(
     match,
@@ -3735,10 +4004,10 @@ def get_match_state(
     "current_player":
     match.current_player,
 
-    "board":
-    build_board_state(
-        match
-    ),
+    "board": build_board_state(
+    match,
+    player_id
+),
 
     "units":
     build_unit_data(
@@ -3917,87 +4186,184 @@ def api_hexeve_summon():
     })
 
 @app.route(
-    "/api/hexeve/move",
+    "/api/hexeve/place_object",
     methods=["POST"]
 )
-def api_hexeve_move():
+def api_hexeve_place_object():
 
-    data = request.json
+    user_id = session.get("user_id")
 
-    match_id = data.get(
-        "match_id"
+    if not user_id:
+        return jsonify({
+            "success": False,
+            "message": "ログインしてください"
+        }), 401
+
+    data = request.get_json(silent=True) or {}
+
+    match_id = data.get("match_id")
+    card_id = data.get("card_id")
+    x = data.get("x")
+    y = data.get("y")
+
+    if type(match_id) is not int:
+        return jsonify({
+            "success": False,
+            "message": "試合IDが不正です"
+        }), 400
+
+    match = HexeveMatch.query.get_or_404(
+        match_id
     )
 
-    unit_x = data.get(
-        "unit_x"
-    )
-
-    unit_y = data.get(
-        "unit_y"
-    )
-
-    target_x = data.get(
-        "target_x"
-    )
-
-    target_y = data.get(
-        "target_y"
-    )
-
-    match = (
-        HexeveMatch.query
-        .get_or_404(match_id)
-    )
-
-    moved = False
-
-    for unit in match.unit_state:
-
-        if (
-
-            unit["x"] == unit_x
-
-            and
-
-            unit["y"] == unit_y
-
-        ):
-
-            moved = move_unit(
-
-                unit,
-
-                match.board_state,
-
-                target_x,
-
-                target_y
-
-            )
-
-            break
-
-    if moved:
-
-        flag_modified(
+    success = place_hexeve_object(
         match,
-        "board_state"
+        user_id,
+        card_id,
+        x,
+        y
     )
 
-        flag_modified(
-        match,
-        "unit_state"
-    )
+    if not success:
+        return jsonify({
+            "success": False,
+            "message": "この場所には設置できません"
+        }), 400
+
+    flag_modified(match, "board_state")
+
+    if user_id == match.player1_id:
+        flag_modified(match, "player1_hand")
+    else:
+        flag_modified(match, "player2_hand")
 
     db.session.commit()
 
     emit_match_update(match)
 
     return jsonify({
+        "success": True
+    })
 
-        "success":
-        moved
+@app.route(
+    "/api/hexeve/move",
+    methods=["POST"]
+)
+def api_hexeve_move():
 
+    user_id = session.get("user_id")
+
+    if not user_id:
+        return jsonify({
+            "success": False,
+            "message": "ログインしてください"
+        }), 401
+
+    data = request.get_json(silent=True) or {}
+
+    match_id = data.get("match_id")
+    unit_x = data.get("unit_x")
+    unit_y = data.get("unit_y")
+    target_x = data.get("target_x")
+    target_y = data.get("target_y")
+
+    if not all(
+        type(v) is int
+        for v in (
+            match_id,
+            unit_x,
+            unit_y,
+            target_x,
+            target_y
+        )
+    ):
+        return jsonify({
+            "success": False,
+            "message": "座標または試合IDが不正です"
+        }), 400
+
+    match = HexeveMatch.query.get_or_404(
+        match_id
+    )
+
+    if match.status != "active":
+        return jsonify({
+            "success": False,
+            "message": "試合が進行中ではありません"
+        }), 400
+
+    if user_id not in (
+        match.player1_id,
+        match.player2_id
+    ):
+        return jsonify({
+            "success": False,
+            "message": "試合参加者ではありません"
+        }), 403
+
+    if match.current_player != user_id:
+        return jsonify({
+            "success": False,
+            "message": "相手のターンです"
+        }), 403
+
+    if not (
+        0 <= unit_x < 7
+        and 0 <= unit_y < 7
+        and 0 <= target_x < 7
+        and 0 <= target_y < 7
+    ):
+        return jsonify({
+            "success": False,
+            "message": "盤面外の座標です"
+        }), 400
+
+    units = match.unit_state
+    board = match.board_state
+
+    selected_unit = None
+
+    for unit in units:
+
+        if (
+            unit["x"] == unit_x
+            and unit["y"] == unit_y
+            and unit["owner"] == user_id
+        ):
+            selected_unit = unit
+            break
+
+    if selected_unit is None:
+        return jsonify({
+            "success": False,
+            "message": "自分のユニットがありません"
+        }), 400
+
+    moved = move_unit(
+        selected_unit,
+        board,
+        target_x,
+        target_y
+    )
+
+    if not moved:
+        return jsonify({
+            "success": False,
+            "message": "このマスには移動できません"
+        }), 400
+
+    # 死亡ユニット除去・フェニックス復活
+    remove_dead_units(units, board)
+
+    flag_modified(match, "board_state")
+    flag_modified(match, "unit_state")
+
+    db.session.commit()
+
+    emit_match_update(match)
+
+    return jsonify({
+        "success": True
     })
 
 @app.route(
@@ -4062,6 +4428,171 @@ def api_hexeve_end_turn():
         "winner": winner
 
     })
+
+@app.route(
+    "/api/hexeve/attack_structure",
+    methods=["POST"]
+)
+def api_hexeve_attack_structure():
+
+    user_id = session.get("user_id")
+
+    if not user_id:
+        return jsonify({
+            "success": False,
+            "message": "ログインしてください"
+        }), 401
+
+    data = request.get_json(silent=True) or {}
+
+    match_id = data.get("match_id")
+    unit_x = data.get("unit_x")
+    unit_y = data.get("unit_y")
+    target_x = data.get("target_x")
+    target_y = data.get("target_y")
+
+    values = (
+        match_id,
+        unit_x,
+        unit_y,
+        target_x,
+        target_y
+    )
+
+    if not all(type(v) is int for v in values):
+        return jsonify({
+            "success": False,
+            "message": "座標が不正です"
+        }), 400
+
+    if not all(
+        0 <= v < 7
+        for v in (
+            unit_x,
+            unit_y,
+            target_x,
+            target_y
+        )
+    ):
+        return jsonify({
+            "success": False,
+            "message": "盤面外です"
+        }), 400
+
+    match = HexeveMatch.query.get_or_404(match_id)
+
+    if match.status != "active":
+        return jsonify({
+            "success": False,
+            "message": "試合が終了しています"
+        }), 400
+
+    if match.current_player != user_id:
+        return jsonify({
+            "success": False,
+            "message": "相手のターンです"
+        }), 403
+
+    attacker = next(
+        (
+            unit for unit in match.unit_state
+            if unit["x"] == unit_x
+            and unit["y"] == unit_y
+            and unit["owner"] == user_id
+            and unit.get("hp", 0) > 0
+        ),
+        None
+    )
+
+    if attacker is None:
+        return jsonify({
+            "success": False,
+            "message": "攻撃できるユニットがありません"
+        }), 400
+
+    if not attacker.get("can_attack", False):
+        return jsonify({
+            "success": False,
+            "message": "このユニットは攻撃できません"
+        }), 400
+
+    target = match.board_state[target_y][target_x]
+    structure = target.get("structure")
+
+    if not structure:
+        return jsonify({
+            "success": False,
+            "message": "障害物がありません"
+        }), 400
+
+    if structure.get("owner") == user_id:
+        return jsonify({
+            "success": False,
+            "message": "味方の障害物です"
+        }), 400
+
+    card = HEXEVE_CARDS[attacker["card_id"]]
+
+    attack_range = card.get("range", 1)
+
+    distance = hex_distance(
+        unit_x,
+        unit_y,
+        target_x,
+        target_y
+    )
+
+    if distance > attack_range:
+        return jsonify({
+            "success": False,
+            "message": "射程外です"
+        }), 400
+
+    damage = card.get("attack", 0)
+
+    hexeve_damage_structure(
+        match.board_state,
+        target_x,
+        target_y,
+        damage
+    )
+
+    attacker["can_attack"] = False
+
+    flag_modified(match, "board_state")
+    flag_modified(match, "unit_state")
+
+    db.session.commit()
+
+    emit_match_update(match)
+
+    return jsonify({
+        "success": True,
+        "damage": damage
+    })
+
+def hexeve_update_structure_duration(board):
+
+    for row in board:
+
+        for tile in row:
+
+            structure = tile.get("structure")
+
+            if not structure:
+                continue
+
+            duration = structure.get("duration")
+
+            if duration is None:
+                continue
+
+            duration -= 1
+
+            if duration <= 0:
+                tile["structure"] = None
+            else:
+                structure["duration"] = duration
 
 
 def generate_match_code():
