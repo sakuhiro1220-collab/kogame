@@ -2142,7 +2142,7 @@ def get_tile(
 
 def can_summon_unit(board, owner, x, y):
 
-    if not isinstance(x, int) or not isinstance(y, int):
+    if type(x) is not int or type(y) is not int:
         return False
 
     if not (0 <= x < 7 and 0 <= y < 7):
@@ -2150,11 +2150,17 @@ def can_summon_unit(board, owner, x, y):
 
     tile = board[y][x]
 
-    # すでにユニットがいる
     if tile.get("unit") is not None:
         return False
 
-    # 自分の領地に隣接しているか
+    if tile.get("structure") is not None:
+        return False
+
+    # 自分の領地にも召喚可能
+    if tile.get("territory") == owner:
+        return True
+
+    # 自分の領地に隣接する空きマス
     for nx, ny in get_hex_neighbors(x, y):
 
         neighbor = board[ny][nx]
@@ -3801,38 +3807,34 @@ def build_hand_data(hand):
 
     return cards
 
-def build_unit_data(
-    units
-):
+def build_unit_data(units):
 
     data = []
 
     for unit in units:
 
-        card = HEXEVE_CARDS[
+        card = HEXEVE_CARDS.get(
             unit["card_id"]
-        ]
+        )
+
+        if not card:
+            continue
 
         data.append({
-
-            "owner":
-            unit["owner"],
-
-            "card_id":
-            unit["card_id"],
-
-            "name":
-            card["name"],
-
-            "hp":
-            unit["hp"],
-
-            "x":
-            unit["x"],
-
-            "y":
-            unit["y"]
-
+            "owner": unit["owner"],
+            "card_id": unit["card_id"],
+            "name": card["name"],
+            "image": card.get(
+                "image",
+                f'{unit["card_id"]}.png'
+            ),
+            "hp": unit["hp"],
+            "max_hp": card.get("hp", 100),
+            "x": unit["x"],
+            "y": unit["y"],
+            "move": card.get("move", 0),
+            "can_move": unit.get("can_move", False),
+            "can_attack": unit.get("can_attack", False)
         })
 
     return data
@@ -4040,8 +4042,22 @@ def get_match_state(
     match.status,
 
     "viewer_id": player_id,
-    "player1_id": match.player1_id,
-    "player2_id": match.player2_id,
+
+"player1_id": match.player1_id,
+
+"player2_id": match.player2_id,
+
+"my_team": (
+    "blue"
+    if player_id == match.player1_id
+    else "red"
+),
+
+"current_team": (
+    "blue"
+    if match.current_player == match.player1_id
+    else "red"
+),
 
 }
 
@@ -4629,44 +4645,21 @@ HEXEVE_BOARD = {
 
 }
 
-def get_move_tiles(
-    unit,
-    board
-):
+def get_move_tiles(unit, board):
 
     possible_tiles = []
 
-    move_range = HEXEVE_CARDS[
-        unit["card_id"]
-    ]["move"]
+    if not unit.get("can_move", False):
+        return possible_tiles
 
     for y in range(7):
-
         for x in range(7):
 
-            tile = board[y][x]
-
-            if tile["unit"]:
-
-                continue
-
-            distance = hex_distance(
-
-                unit["x"],
-                unit["y"],
-
-                x,
-                y
-
-            )
-
-            if distance <= move_range:
+            if can_move_to(unit, board, x, y):
 
                 possible_tiles.append({
-
                     "x": x,
                     "y": y
-
                 })
 
     return possible_tiles

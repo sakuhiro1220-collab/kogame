@@ -675,6 +675,477 @@ linear-gradient(
     color: white;
 }
 
+/* ==============================
+   HEXEVE DRAG MOVEMENT
+============================== */
+
+.hex {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.hex.move-target {
+    filter: brightness(1.4);
+    outline: 3px solid #4bbcff;
+    outline-offset: -3px;
+}
+
+.hex.drag-hover {
+    filter: brightness(1.6);
+    outline: 4px solid #ffd700;
+    outline-offset: -4px;
+}
+
+.hex.drag-origin {
+    opacity: 0.45;
+}
+
+.battle-unit {
+    cursor: grab;
+    touch-action: none;
+}
+
+.battle-unit:active {
+    cursor: grabbing;
+}
+
+.hexeve-drag-ghost {
+    position: fixed;
+    z-index: 9999;
+    width: 76px;
+    height: 86px;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    opacity: 0.9;
+    background: rgba(20, 40, 75, 0.85);
+    border: 2px solid #ffd700;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hexeve-drag-ghost img {
+    max-width: 65px;
+    max-height: 72px;
+    object-fit: contain;
+}
+/* ==============================
+   HEXEVE TURN INDICATOR
+============================== */
+
+#top-bar {
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.turn-status {
+    width: 100%;
+    max-width: 650px;
+
+    padding: 16px 24px;
+    margin: 0 auto 12px;
+
+    border-radius: 14px;
+
+    text-align: center;
+    font-size: 22px;
+    font-weight: 900;
+
+    color: white;
+
+    transition: background 0.3s ease;
+}
+
+.turn-status.blue-turn {
+    background: linear-gradient(
+        135deg,
+        #1556a8,
+        #3498ff
+    );
+
+    box-shadow: 0 0 20px rgba(52,152,255,.35);
+}
+
+.turn-status.red-turn {
+    background: linear-gradient(
+        135deg,
+        #992b35,
+        #e64c56
+    );
+
+    box-shadow: 0 0 20px rgba(230,76,86,.35);
+}
+
+.turn-status.finished {
+    background: #50466a;
+}
+
+@media(max-width:768px) {
+    .turn-status {
+        font-size: 16px;
+        padding: 12px;
+    }
+}
+/* ==========================================
+   HEXEVE MOBILE RESPONSIVE
+========================================== */
+
+html {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    width: 100%;
+    min-height: 100dvh;
+    overflow-x: hidden;
+}
+
+/* 全体レイアウト */
+
+#game-wrapper {
+    width: 100%;
+    min-width: 0;
+}
+
+/* ヘッダー */
+
+#top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px;
+}
+
+.stat-card {
+    flex: 1 1 90px;
+    min-width: 0;
+    max-width: 160px;
+    padding: 10px;
+}
+
+.stat-value {
+    font-size: 20px;
+}
+
+/* ターン表示 */
+
+#turn-status {
+    order: -1;
+    flex: 0 0 100%;
+    max-width: 100%;
+    margin: 0 0 8px;
+    padding: 12px;
+    font-size: 17px;
+}
+
+/* 戦場 */
+
+#battlefield {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    padding: 20px 8px;
+    gap: 15px;
+}
+
+/* プレイヤー情報 */
+
+.player-panel,
+.enemy-panel {
+    position: static;
+    width: 100%;
+    max-width: 600px;
+    padding: 12px;
+    border-radius: 12px;
+}
+
+.player-panel h3,
+.enemy-panel h3 {
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.panel-stat {
+    font-size: 13px;
+}
+
+/* HEX盤面 */
+
+#hex-board {
+    --hex-width: 70px;
+    --hex-height: 80px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: max-content;
+    max-width: none;
+
+    margin: 10px auto;
+}
+
+.hex-row {
+    display: flex;
+    justify-content: center;
+
+    height: calc(var(--hex-height) * 0.75);
+    flex-shrink: 0;
+}
+
+.hex-row:nth-child(even) {
+    margin-left: calc(var(--hex-width) / 2);
+}
+
+.hex {
+    width: var(--hex-width);
+    height: var(--hex-height);
+
+    flex-shrink: 0;
+
+    margin-left: -1px;
+    margin-right: -1px;
+
+    font-size: 20px;
+}
+
+/* ユニット */
+
+.battle-unit {
+    width: 90%;
+    height: 90%;
+    gap: 1px;
+}
+
+.battle-unit-image {
+    width: 55%;
+    height: 55%;
+    object-fit: contain;
+}
+
+.battle-unit-name {
+    font-size: 9px;
+}
+
+.battle-unit-hp {
+    font-size: 9px;
+    padding: 1px 3px;
+}
+
+/* 手札 */
+
+#hand-area {
+    width: 100%;
+    min-height: 190px;
+    padding: 12px 6px;
+    overflow-x: auto;
+}
+
+#cards {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+    padding: 10px 6px;
+
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+}
+
+#cards .card {
+    width: 120px;
+    height: 175px;
+    flex: 0 0 120px;
+
+    scroll-snap-align: center;
+}
+
+#cards .card img {
+    width: 100%;
+    height: 125px;
+    object-fit: contain;
+}
+
+.card-name {
+    text-align: center;
+    font-size: 12px;
+}
+
+.card-cost {
+    text-align: center;
+    font-size: 12px;
+}
+
+/* 下部操作 */
+
+#bottom-bar {
+    width: 100%;
+    padding: 15px 12px 25px;
+}
+
+#end-turn-btn {
+    width: 100%;
+    max-width: 360px;
+
+    min-height: 52px;
+
+    font-size: 17px;
+    border-radius: 12px;
+}
+
+#end-turn-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ホームに戻る */
+
+.lovegame-btn {
+    width: calc(100% - 24px);
+    max-width: 360px;
+    margin: 12px auto 25px;
+}
+
+/* ==========================================
+   TABLET
+========================================== */
+
+@media (max-width: 900px) {
+
+    #hex-board {
+        --hex-width: 65px;
+        --hex-height: 75px;
+    }
+
+}
+
+/* ==========================================
+   SMARTPHONE
+========================================== */
+
+@media (max-width: 600px) {
+
+    #top-bar {
+        gap: 6px;
+        padding: 8px;
+    }
+
+    .stat-card {
+        flex: 1 1 0;
+        padding: 8px 4px;
+        font-size: 11px;
+    }
+
+    .stat-value {
+        font-size: 18px;
+    }
+
+    #turn-status {
+        font-size: 15px;
+        padding: 10px;
+    }
+
+    #battlefield {
+        padding: 10px 4px;
+        gap: 10px;
+    }
+
+    #hex-board {
+        --hex-width: min(12vw, 44px);
+        --hex-height: min(13.8vw, 51px);
+    }
+
+    .hex-row {
+        height: calc(var(--hex-height) * 0.75);
+    }
+
+    .hex-row:nth-child(even) {
+        margin-left: calc(var(--hex-width) / 2);
+    }
+
+    .hex {
+        margin-left: -1px;
+        margin-right: -1px;
+        font-size: 14px;
+    }
+
+    .battle-unit-image {
+        width: 60%;
+        height: 50%;
+    }
+
+    .battle-unit-name {
+        font-size: 6px;
+        line-height: 1.1;
+    }
+
+    .battle-unit-hp {
+        font-size: 7px;
+    }
+
+    .player-panel,
+    .enemy-panel {
+        padding: 10px;
+    }
+
+    #hand-area {
+        min-height: 175px;
+        padding: 8px 4px;
+    }
+
+    #cards .card {
+        width: 105px;
+        height: 155px;
+        flex-basis: 105px;
+    }
+
+    #cards .card img {
+        height: 108px;
+    }
+
+    #bottom-bar {
+        padding: 12px;
+    }
+
+    #end-turn-btn {
+        min-height: 50px;
+        font-size: 16px;
+    }
+
+}
+
+/* ==========================================
+   SMALL SMARTPHONE
+========================================== */
+
+@media (max-width: 360px) {
+
+    #hex-board {
+        --hex-width: 11.5vw;
+        --hex-height: 13.3vw;
+    }
+
+    .battle-unit-name {
+        display: none;
+    }
+
+    .battle-unit-hp {
+        font-size: 6px;
+    }
+
+}
 </style>
 
 </head>
@@ -850,6 +1321,314 @@ unit.y === y
 
 }
 
+// ==========================================
+// HEXEVE POINTER DRAG MOVEMENT
+// ==========================================
+
+let dragState = null;
+let dragGhost = null;
+let moveRequestPending = false;
+
+function hexAtPoint(clientX, clientY) {
+    const element = document.elementFromPoint(
+        clientX,
+        clientY
+    );
+
+    return element ? element.closest(".hex") : null;
+}
+
+function clearDragVisuals() {
+
+    document.querySelectorAll(".hex").forEach(hex => {
+        hex.classList.remove(
+            "move-target",
+            "drag-hover",
+            "drag-origin"
+        );
+    });
+
+    if (dragGhost) {
+        dragGhost.remove();
+        dragGhost = null;
+    }
+}
+
+function showMoveTargets(unit) {
+
+    document.querySelectorAll(".hex").forEach(hex => {
+
+        const x = Number(hex.dataset.x);
+        const y = Number(hex.dataset.y);
+
+        if (canMoveClient(unit, x, y)) {
+            hex.classList.add("move-target");
+        }
+
+    });
+}
+
+function canMoveClient(unit, x, y) {
+
+    if (!unit.can_move) {
+        return false;
+    }
+
+    if (!Number.isInteger(x) || !Number.isInteger(y)) {
+        return false;
+    }
+
+    if (x < 0 || x >= 7 || y < 0 || y >= 7) {
+        return false;
+    }
+
+    const tile = state.board[y][x];
+
+    if (tile.has_unit) {
+        return false;
+    }
+
+    const distance = Math.max(
+        Math.abs(unit.x - x),
+        Math.abs(unit.y - y),
+        Math.abs(
+            (unit.x + unit.y) - (x + y)
+        )
+    );
+
+    if (distance === 0 || distance > unit.move) {
+        return false;
+    }
+
+    // サーバー側で最終的な経路・障害物判定を行う
+    return true;
+}
+
+function beginUnitDrag(event, unit, originHex) {
+
+    if (moveRequestPending || dragState) {
+        return;
+    }
+
+    if (state.current_player !== state.viewer_id) {
+        return;
+    }
+
+    if (unit.owner !== state.viewer_id) {
+        return;
+    }
+
+    if (!unit.can_move) {
+        return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    dragState = {
+        unit: unit,
+        pointerId: event.pointerId,
+        originHex: originHex
+    };
+
+    originHex.classList.add("drag-origin");
+
+    dragGhost = document.createElement("div");
+    dragGhost.className = "hexeve-drag-ghost";
+
+    const image = document.createElement("img");
+    image.src = `/static/hexevecards/${unit.image}`;
+    image.alt = unit.name;
+
+    dragGhost.appendChild(image);
+    document.body.appendChild(dragGhost);
+
+    dragGhost.style.left = `${event.clientX}px`;
+    dragGhost.style.top = `${event.clientY}px`;
+
+    showMoveTargets(unit);
+
+    originHex.setPointerCapture(event.pointerId);
+}
+
+function handleUnitDragMove(event) {
+
+    if (!dragState) {
+        return;
+    }
+
+    if (event.pointerId !== dragState.pointerId) {
+        return;
+    }
+
+    event.preventDefault();
+
+    if (dragGhost) {
+        dragGhost.style.left = `${event.clientX}px`;
+        dragGhost.style.top = `${event.clientY}px`;
+    }
+
+    document.querySelectorAll(".hex.drag-hover").forEach(
+        hex => hex.classList.remove("drag-hover")
+    );
+
+    const target = hexAtPoint(
+        event.clientX,
+        event.clientY
+    );
+
+    if (target && target.classList.contains("move-target")) {
+        target.classList.add("drag-hover");
+    }
+}
+
+async function handleUnitDragEnd(event) {
+
+    if (!dragState) {
+        return;
+    }
+
+    if (event.pointerId !== dragState.pointerId) {
+        return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    const unit = dragState.unit;
+
+    const target = hexAtPoint(
+        event.clientX,
+        event.clientY
+    );
+
+    const validTarget =
+        target &&
+        target.classList.contains("move-target");
+
+    dragState = null;
+
+    clearDragVisuals();
+
+    if (!validTarget) {
+        return;
+    }
+
+    const targetX = Number(target.dataset.x);
+    const targetY = Number(target.dataset.y);
+
+    if (!canMoveClient(unit, targetX, targetY)) {
+        return;
+    }
+
+    moveRequestPending = true;
+
+    try {
+
+        const response = await fetch(
+            "/api/hexeve/move",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    match_id: state.match_id,
+                    unit_x: unit.x,
+                    unit_y: unit.y,
+                    target_x: targetX,
+                    target_y: targetY
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            alert(
+                result.message ||
+                "このマスには移動できません"
+            );
+            return;
+        }
+
+        // Socket.IO通知で両プレイヤーが更新される。
+        // 通知が届かない場合も自分の画面を更新する。
+        location.reload();
+
+    } catch (error) {
+
+        console.error("HEXEVE MOVE ERROR:", error);
+        alert("移動中に通信エラーが発生しました");
+
+    } finally {
+
+        moveRequestPending = false;
+
+    }
+}
+
+function cancelUnitDrag(event) {
+
+    if (!dragState) {
+        return;
+    }
+
+    if (
+        event &&
+        event.pointerId !== dragState.pointerId
+    ) {
+        return;
+    }
+
+    dragState = null;
+    clearDragVisuals();
+}
+
+board.addEventListener("pointerdown", function(event) {
+
+    if (selectedCard) {
+        return;
+    }
+
+    const hex = event.target.closest(".hex");
+
+    if (!hex) {
+        return;
+    }
+
+    const x = Number(hex.dataset.x);
+    const y = Number(hex.dataset.y);
+
+    const unit = getUnitAt(x, y);
+
+    if (!unit) {
+        return;
+    }
+
+    beginUnitDrag(event, unit, hex);
+});
+
+board.addEventListener(
+    "pointermove",
+    handleUnitDragMove
+);
+
+board.addEventListener(
+    "pointerup",
+    handleUnitDragEnd
+);
+
+board.addEventListener(
+    "pointercancel",
+    cancelUnitDrag
+);
+
+board.addEventListener(
+    "lostpointercapture",
+    cancelUnitDrag
+);
+
 function drawBoard()
 {
 
@@ -864,6 +1643,7 @@ y<7;
 y++
 
 ){
+
 
 const row =
 
@@ -983,11 +1763,11 @@ if (tile.territory === "neutral") {
 
     hex.classList.add("neutral-territory");
 
-} else if (tile.territory === state.viewer_id) {
+} else if (tile.territory === state.player1_id) {
 
     hex.classList.add("player-territory");
 
-} else {
+} else if (tile.territory === state.player2_id) {
 
     hex.classList.add("enemy-territory");
 
@@ -1087,6 +1867,58 @@ row
 
 drawBoard();
 
+// ==============================
+// HEXEVE TURN DISPLAY
+// ==============================
+
+function updateTurnStatus() {
+
+    const indicator = document.getElementById(
+        "turn-status"
+    );
+
+    if (!indicator) {
+        return;
+    }
+
+    if (state.status === "finished") {
+        indicator.textContent = "🏆 試合終了";
+        indicator.className = "turn-status finished";
+        return;
+    }
+
+    const isBlueTurn =
+        state.current_player === state.player1_id;
+
+    const isMyTurn =
+        state.current_player === state.viewer_id;
+
+    const teamName = isBlueTurn
+        ? "🔵 青チーム"
+        : "🔴 赤チーム";
+
+    const turnText = isMyTurn
+        ? "あなたのターン"
+        : "相手のターン";
+
+    indicator.textContent =
+        `${teamName}のターン（${turnText}）`;
+
+    indicator.className = isBlueTurn
+        ? "turn-status blue-turn"
+        : "turn-status red-turn";
+
+    const endButton = document.getElementById(
+        "end-turn-btn"
+    );
+
+    if (endButton) {
+        endButton.disabled = !isMyTurn;
+        endButton.style.opacity = isMyTurn ? "1" : "0.5";
+    }
+}
+
+updateTurnStatus();
 
 function drawHand()
 {
@@ -1364,17 +2196,22 @@ state.match_id
 
 );
 
-socket.on(
+socket.on("board_update", function(data) {
 
-"board_update",
+    if (
+        Number(data.match_id) !==
+        Number(state.match_id)
+    ) {
+        return;
+    }
 
-function(){
+    if (dragState || moveRequestPending) {
+        return;
+    }
 
-location.reload();
+    location.reload();
+});
 
-}
-
-);
 console.log("HEXEVE SCRIPT LOADED");
 
 document
@@ -1444,33 +2281,11 @@ if(endTurnBtn){
 
 }
 
-function updateTurnStatus() {
 
-    const status = document.getElementById(
-        "turn-status"
-    );
 
-    if (state.current_player === state.viewer_id) {
 
-        status.textContent =
-            "⚔️ あなたのターン";
 
-        status.className =
-            "turn-status my-turn";
 
-    } else {
-
-        status.textContent =
-            "⏳ 相手のターン";
-
-        status.className =
-            "turn-status enemy-turn";
-
-    }
-
-}
-
-updateTurnStatus();
 
 
 </script>
