@@ -4382,68 +4382,106 @@ def api_hexeve_move():
         "success": True
     })
 
-@app.route(
-    "/api/hexeve/end_turn",
-    methods=["POST"]
-)
+@app.route("/api/hexeve/end_turn", methods=["POST"])
 def api_hexeve_end_turn():
 
-    data = request.json
+    user_id = session.get("user_id")
 
-    match = (
-        HexeveMatch.query
-        .get_or_404(
-            data["match_id"]
+    if not user_id:
+        return jsonify({
+            "success": False,
+            "message": "ログインしてください"
+        }), 401
+
+    data = request.get_json(silent=True) or {}
+    match_id = data.get("match_id")
+
+    if type(match_id) is not int:
+        return jsonify({
+            "success": False,
+            "message": "試合IDが不正です"
+        }), 400
+
+    match = db.session.get(HexeveMatch, match_id)
+
+    if not match:
+        return jsonify({
+            "success": False,
+            "message": "試合が見つかりません"
+        }), 404
+
+    if user_id not in (
+        match.player1_id,
+        match.player2_id
+    ):
+        return jsonify({
+            "success": False,
+            "message": "試合参加者ではありません"
+        }), 403
+
+    if match.status != "active":
+        return jsonify({
+            "success": False,
+            "message": "試合が進行中ではありません"
+        }), 400
+
+    if match.current_player != user_id:
+        return jsonify({
+            "success": False,
+            "message": "現在は相手のターンです"
+        }), 403
+
+    try:
+        previous_player = match.current_player
+
+        winner = end_turn(match)
+
+        # JSONカラムの変更を保存
+        for column in (
+            "board_state",
+            "unit_state",
+            "player1_hand",
+            "player2_hand",
+            "player1_deck",
+            "player2_deck"
+        ):
+            flag_modified(match, column)
+
+        db.session.commit()
+
+        print(
+            "HEXEVE END TURN:",
+            previous_player,
+            "->",
+            match.current_player,
+            flush=True
         )
-    )
 
-    winner = end_turn(
-        match
-    )
+        emit_match_update(match)
 
-    flag_modified(
-    match,
-    "player1_hand"
-)
+        if match.status == "finished":
+            emit_match_finished(match)
 
-    flag_modified(
-    match,
-    "player2_hand"
-)
+        return jsonify({
+            "success": True,
+            "turn": match.turn,
+            "current_player": match.current_player,
+            "winner": winner,
+            "status": match.status
+        })
 
-    flag_modified(
-    match,
-    "player1_deck"
-)
+    except Exception:
 
-    flag_modified(
-    match,
-    "player2_deck"
-)
+        db.session.rollback()
 
-    flag_modified(
-    match,
-    "unit_state"
-)
+        app.logger.exception(
+            "HEXEVE END TURN ERROR"
+        )
 
-    flag_modified(
-    match,
-    "board_state"
-)
-
-    db.session.commit()
-
-    emit_match_update(
-        match
-    )
-
-    return jsonify({
-
-        "success": True,
-
-        "winner": winner
-
-    })
+        return jsonify({
+            "success": False,
+            "message": "ターン終了処理でエラーが発生しました"
+        }), 500
 
 @app.route(
     "/api/hexeve/attack_structure",
