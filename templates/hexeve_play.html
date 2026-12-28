@@ -1843,31 +1843,29 @@ hex.className =
 hex.dataset.x = x;
 hex.dataset.y = y;
 
-if(
-tile.territory ===
-"neutral"
-){
-
-hex.classList.add(
-"neutral-territory"
-);
-
-}
-else{
+// =====================================
+// HEXEVE TERRITORY COLORS
+// =====================================
 
 if (tile.territory === "neutral") {
 
     hex.classList.add("neutral-territory");
 
-} else if (tile.territory === state.player1_id) {
+} else if (
+    String(tile.territory) === String(state.player1_id)
+) {
 
     hex.classList.add("player-territory");
 
-} else if (tile.territory === state.player2_id) {
+} else if (
+    String(tile.territory) === String(state.player2_id)
+) {
 
     hex.classList.add("enemy-territory");
 
-}
+} else {
+
+    hex.classList.add("neutral-territory");
 
 }
 
@@ -2242,13 +2240,11 @@ hex.dataset.y
 
 );
 
-hex.dataset.x = x;
-
-hex.dataset.y = y;
-
-document
 
 
+const endTurnButton = document.getElementById(
+    "end-turn-btn"
+);
 
 endTurnButton.addEventListener("click", async function() {
 
@@ -2295,21 +2291,21 @@ endTurnButton.addEventListener("click", async function() {
 
 });
 
+// =====================================
+// HEXEVE REALTIME SYNC
+// =====================================
+
 const socket = io();
 
-socket.emit(
+socket.on("connect", function() {
 
-"join_hexeve",
+    console.log("HEXEVE SOCKET CONNECTED");
 
-{
+    socket.emit("join_hexeve", {
+        match_id: state.match_id
+    });
 
-match_id:
-
-state.match_id
-
-}
-
-);
+});
 
 socket.on("board_update", function(data) {
 
@@ -2320,11 +2316,14 @@ socket.on("board_update", function(data) {
         return;
     }
 
+    console.log("BOARD UPDATE RECEIVED");
+
     if (dragState || moveRequestPending) {
         return;
     }
 
     location.reload();
+
 });
 
 console.log("HEXEVE SCRIPT LOADED");
@@ -2362,39 +2361,6 @@ document
 
 });
 
-const endTurnBtn =
-
-document.getElementById(
-    "end-turn-btn"
-);
-
-if(endTurnBtn){
-
-    console.log(
-        "END TURN FOUND"
-    );
-
-    endTurnBtn.addEventListener(
-
-        "click",
-
-        function(){
-
-            alert(
-                "END TURN CLICKED"
-            );
-
-        }
-
-    );
-
-}else{
-
-    console.log(
-        "END TURN NOT FOUND"
-    );
-
-}
 
 
 
