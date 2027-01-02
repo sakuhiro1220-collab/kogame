@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>HEXEVE | BATTLE RESULT</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    min-height: 100%;
+    font-family: "Segoe UI", "Meiryo", sans-serif;
+    color: white;
+}
+
+body {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 24px 12px;
+    overflow-x: hidden;
+    background: #10172b;
+}
+
+/* =========================
+   VICTORY BACKGROUND
+========================= */
+
+body.win {
+    background: radial-gradient(
+        ellipse at 50% 20%,
+        #fff5b0 0%,
+        #eebd50 18%,
+        #9d631d 48%,
+        #25190f 100%
+    );
+}
+
+/* =========================
+   DEFEAT BACKGROUND
+========================= */
+
+body.lose {
+    background: radial-gradient(
+        ellipse at 50% 20%,
+        #4b5267 0%,
+        #20283e 38%,
+        #080b17 100%
+    );
+}
+
+/* =========================
+   DRAW BACKGROUND
+========================= */
+
+body.draw {
+    background: radial-gradient(
+        ellipse at 50% 20%,
+        #9eacc4 0%,
+        #405675 35%,
+        #111c30 100%
+    );
+}
+
+/* =========================
+   GOLDEN LIGHT EFFECT
+========================= */
+
+.glow {
+    position: fixed;
+    inset: -40%;
+    pointer-events: none;
+
+    background: conic-gradient(
+        from 0deg,
+        transparent 0 8%,
+        rgba(255,246,183,.14) 10%,
+        transparent 12% 23%,
+        rgba(255,246,183,.12) 25%,
+        transparent 27% 100%
+    );
+
+    animation: spin 35s linear infinite;
+}
+
+body:not(.win) .glow {
+    display: none;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================
+   RESULT PANEL
+========================= */
+
+.panel {
+    position: relative;
+
+    width: min(100%, 640px);
+
+    padding: clamp(24px, 5vw, 46px);
+
+    border-radius: 26px;
+
+    text-align: center;
+
+    background: linear-gradient(
+        145deg,
+        rgba(20,23,40,.86),
+        rgba(10,13,28,.92)
+    );
+
+    border: 1px solid rgba(255,255,255,.22);
+
+    box-shadow:
+        0 22px 85px rgba(0,0,0,.45);
+
+    animation: rise .7s ease-out both;
+}
+
+body.win .panel {
+    border-color: #ffe394;
+
+    box-shadow:
+        0 0 70px rgba(255,224,106,.55),
+        0 24px 90px rgba(0,0,0,.4);
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* =========================
+   RESULT TITLE
+========================= */
+
+.eyebrow {
+    letter-spacing: .32em;
+    font-size: 12px;
+    color: #c4c9d6;
+    font-weight: 800;
+}
+
+.symbol {
+    font-size: 64px;
+    margin: 18px 0 0;
+
+    filter: drop-shadow(
+        0 0 18px rgba(255,218,100,.55)
+    );
+}
+
+h1 {
+    font-size: clamp(42px, 10vw, 78px);
+    line-height: 1.1;
+    margin: 10px 0;
+    letter-spacing: .07em;
+}
+
+.win h1 {
+    color: #ffe08a;
+    text-shadow: 0 0 26px #d69d39;
+}
+
+.lose h1 {
+    color: #c7c8d7;
+}
+
+.draw h1 {
+    color: #c9e7ff;
+}
+
+.subtitle {
+    color: #d5d8e3;
+    margin: 10px 0 28px;
+}
+
+/* =========================
+   RATING CHANGE
+========================= */
+
+.delta {
+    padding: 22px 12px;
+    border-radius: 18px;
+
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+}
+
+.delta .label {
+    font-size: 13px;
+    color: #c4cbd8;
+}
+
+.delta .value {
+    font-size: clamp(32px, 7vw, 48px);
+    font-weight: 900;
+    margin: 5px 0;
+}
+
+.positive {
+    color: #ffe38a;
+}
+
+.negative {
+    color: #ff929d;
+}
+
+.neutral {
+    color: #c9e7ff;
+}
+
+.muted {
+    color: #aeb9c9;
+    font-size: 13px;
+}
+
+/* =========================
+   BATTLE STATISTICS
+========================= */
+
+.stats {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.stat {
+    padding: 17px 10px;
+
+    background: rgba(255,255,255,.05);
+
+    border: 1px solid rgba(255,255,255,.1);
+
+    border-radius: 14px;
+}
+
+.stat span {
+    display: block;
+    color: #abb8ca;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.stat strong {
+    font-size: 23px;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+
+.notice {
+    color: #c5cedd;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 18px 0 0;
+}
+
+.actions {
+    display: grid;
+    gap: 10px;
+    margin-top: 26px;
+}
+
+.btn {
+    display: block;
+    padding: 16px;
+
+    border-radius: 13px;
+
+    text-decoration: none;
+    font-weight: 900;
+
+    color: #18130a;
+
+    background: linear-gradient(
+        135deg,
+        #fff0ac,
+        #e5a83b
+    );
+
+    transition: transform .15s;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn.secondary {
+    color: #e5e9f4;
+
+    background: rgba(255,255,255,.09);
+
+    border: 1px solid rgba(255,255,255,.18);
+}
+
+/* =========================
+   ACCESSIBILITY
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .glow,
+    .panel {
+        animation: none;
+    }
+
+    .btn {
+        transition: none;
+    }
+}
+</style>
+
+</head>
+
+{% set outcome = result if result in ['win', 'lose', 'draw'] else 'draw' %}
+
+<body class="{{ outcome }}">
+
+<div class="glow" aria-hidden="true"></div>
+
+<main class="panel">
+
+    <div class="eyebrow">
+        HEXEVE · BATTLE RESULT
+    </div>
+
+    {% if outcome == 'win' %}
+
+        <div class="symbol" aria-hidden="true">
+            ♛
+        </div>
+
+        <h1>VICTORY</h1>
+
+        <p class="subtitle">
+            勝利！ 戦場にあなたの旗が輝く。
+        </p>
+
+    {% elif outcome == 'lose' %}
+
+        <div class="symbol" aria-hidden="true">
+            ⚔
+        </div>
+
+        <h1>DEFEAT</h1>
+
+        <p class="subtitle">
+            敗北。次の戦いで雪辱を果たそう。
+        </p>
+
+    {% else %}
+
+        <div class="symbol" aria-hidden="true">
+            ⚖
+        </div>
+
+        <h1>DRAW</h1>
+
+        <p class="subtitle">
+            互角の戦い。勝敗はつかなかった。
+        </p>
+
+    {% endif %}
+
+    <!-- =========================
+         RATING CHANGE
+    ========================= -->
+
+    <section class="delta" aria-label="レート変動">
+
+        <div class="label">
+            レート変動
+        </div>
+
+        {% if rating_change is defined and rating_change is not none %}
+
+            <div class="value
+                {% if rating_change > 0 %}
+                    positive
+                {% elif rating_change < 0 %}
+                    negative
+                {% else %}
+                    neutral
+                {% endif %}
+            ">
+
+                {{ '%+d'|format(rating_change|int) }}
+
+                <small>pt</small>
+
+            </div>
+
+            <div class="muted">
+
+                {% if rating_change > 0 %}
+
+                    獲得ポイント
+
+                {% elif rating_change < 0 %}
+
+                    失ったポイント
+
+                {% else %}
+
+                    ポイント変動なし
+
+                {% endif %}
+
+            </div>
+
+        {% else %}
+
+            <div class="value muted">
+                集計待ち
+            </div>
+
+            <div class="muted">
+                ポイント変動はまだ確定していません
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- =========================
+         MATCH STATISTICS
+    ========================= -->
+
+    <div class="stats">
+
+        <div class="stat">
+
+            <span>
+                試合前レート
+            </span>
+
+            <strong>
+                {{ rating_before if rating_before is defined and rating_before is not none else '未集計' }}
+            </strong>
+
+        </div>
+
+        <div class="stat">
+
+            <span>
+                試合後レート
+            </span>
+
+            <strong>
+                {{ rating_after if rating_after is defined and rating_after is not none else '未集計' }}
+            </strong>
+
+        </div>
+
+        <div class="stat">
+
+            <span>
+                あなたの領土
+            </span>
+
+            <strong>
+                {{ my_territory if my_territory is defined and my_territory is not none else '未集計' }}
+            </strong>
+
+        </div>
+
+        <div class="stat">
+
+            <span>
+                相手の領土
+            </span>
+
+            <strong>
+                {{ enemy_territory if enemy_territory is defined and enemy_territory is not none else '未集計' }}
+            </strong>
+
+        </div>
+
+    </div>
+
+    <p class="notice">
+        試合 #{{ match.id }} ·
+        結果はサーバー側の確定データを表示します。
+    </p>
+
+    <!-- =========================
+         NAVIGATION
+    ========================= -->
+
+    <div class="actions">
+
+        <a
+            class="btn"
+            href="{{ url_for('hexeve_home') }}"
+        >
+            HEXEVE HOMEへ戻る
+        </a>
+
+        <a
+            class="btn secondary"
+            href="/home"
+        >
+            恋ゲームへ戻る
+        </a>
+
+    </div>
+
+</main>
+
+</body>
+</html>

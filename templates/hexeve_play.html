@@ -2307,23 +2307,39 @@ socket.on("connect", function() {
 
 });
 
+function goToResult() {
+    window.location.href =
+        `/hexeve_result/${state.match_id}`;
+}
+
+if (state.status === "finished") {
+    goToResult();
+}
+
 socket.on("board_update", function(data) {
 
-    if (
-        Number(data.match_id) !==
-        Number(state.match_id)
-    ) {
+    if (Number(data.match_id) !== Number(state.match_id)) {
         return;
     }
 
-    console.log("BOARD UPDATE RECEIVED");
+    if (data.status === "finished") {
+        goToResult();
+        return;
+    }
 
     if (dragState || moveRequestPending) {
         return;
     }
 
+    if (result.status === "finished") {
+    goToResult();
+} else {
     location.reload();
+}
+});
 
+socket.on("match_finished", function() {
+    goToResult();
 });
 
 console.log("HEXEVE SCRIPT LOADED");

@@ -1358,6 +1358,47 @@ class HexeveMatch(db.Model):
     unique=True
 )
 
+class HexeveRatingResult(db.Model):
+
+    __tablename__ = "hexeve_rating_results"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    match_id = db.Column(
+        db.Integer,
+        db.ForeignKey("hexeve_matches.id"),
+        unique=True,
+        nullable=False
+    )
+
+    player1_before = db.Column(
+        db.Integer,
+        nullable=False
+    )
+
+    player1_after = db.Column(
+        db.Integer,
+        nullable=False
+    )
+
+    player2_before = db.Column(
+        db.Integer,
+        nullable=False
+    )
+
+    player2_after = db.Column(
+        db.Integer,
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
 # ======================
 # HEXEVE CARD DATA
 # ======================
@@ -3371,6 +3412,84 @@ def check_winner(match):
 
     # 旗も未制圧なら引き分け
     return None
+
+def calculate_hexeve_rating(winner_id, player1_id, player2_id):
+
+    if winner_id is None:
+        return 0, 0
+
+    if winner_id == player1_id:
+        return 20, -20
+
+    if winner_id == player2_id:
+        return -20, 20
+
+    raise ValueError("不正な勝者IDです")
+
+from sqlalchemy.exc import IntegrityError
+
+
+def apply_hexeve_match_result(match):
+
+    if match.status != "finished":
+        return False
+
+    existing = HexeveRatingResult.query.filter_by(
+        match_id=match.id
+    ).first()
+
+    if existing:
+        return False
+
+    player1 = db.session.get(
+        User,
+        match.player1_id
+    )
+
+    player2 = db.session.get(
+        User,
+        match.player2_id
+    )
+
+    if not player1 or not player2:
+        raise ValueError("プレイヤーが見つかりません")
+
+    before1 = player1.hexeve_rating
+    before2 = player2.hexeve_rating
+
+    delta1, delta2 = calculate_hexeve_rating(
+        match.winner_id,
+        match.player1_id,
+        match.player2_id
+    )
+
+    after1 = max(0, before1 + delta1)
+    after2 = max(0, before2 + delta2)
+
+    player1.hexeve_rating = after1
+    player2.hexeve_rating = after2
+
+    if match.winner_id == match.player1_id:
+
+        player1.hexeve_wins += 1
+        player2.hexeve_losses += 1
+
+    elif match.winner_id == match.player2_id:
+
+        player2.hexeve_wins += 1
+        player1.hexeve_losses += 1
+
+    result = HexeveRatingResult(
+        match_id=match.id,
+        player1_before=before1,
+        player1_after=after1,
+        player2_before=before2,
+        player2_after=after2
+    )
+
+    db.session.add(result)
+
+    return True
 
 def finish_match(
     match
@@ -11961,6 +12080,90 @@ def save_hexeve_deck():
     return jsonify({
         "success":True
     })
+
+@app.route("/hexeve_result/<int:match_id>")
+def hexeve_result(match_id):
+
+    user_id = session.get("user_id")
+
+    if not user_id:
+        return redirect(url_for("top"))
+
+    match = HexeveMatch.query.get_or_404(match_id)
+
+    if user_id not in (
+        match.player1_id,
+        match.player2_id
+    ):
+        abort(403)
+
+    if match.status != "finished":
+        return redirect(
+            url_for("hexeve_play", match_id=match.id)
+        )
+
+    record = HexeveRatingResult.query.filter_by(
+        match_id=match.id
+    ).first()
+
+    if match.winner_id is None:
+        result = "draw"
+    elif match.winner_id == user_id:
+        result = "win"
+    else:
+        result = "lose"
+
+    if user_id == match.player1_id:
+
+        rating_before = (
+            record.player1_before if record else None
+        )
+
+        rating_after = (
+            record.player1_after if record else None
+        )
+
+        enemy_id = match.player2_id
+
+    else:
+
+        rating_before = (
+            record.player2_before if record else None
+        )
+
+        rating_after = (
+            record.player2_after if record else None
+        )
+
+        enemy_id = match.player1_id
+
+    rating_change = (
+        rating_after - rating_before
+        if rating_before is not None
+        and rating_after is not None
+        else None
+    )
+
+    my_territory = count_territory(
+        match.board_state,
+        user_id
+    )
+
+    enemy_territory = count_territory(
+        match.board_state,
+        enemy_id
+    )
+
+    return render_template(
+        "hexeve_result.html",
+        match=match,
+        result=result,
+        rating_before=rating_before,
+        rating_after=rating_after,
+        rating_change=rating_change,
+        my_territory=my_territory,
+        enemy_territory=enemy_territory
+    )
 # -------------------------
 # ゲーム3：スピードゲーム（オンライン対戦）
 # -------------------------
